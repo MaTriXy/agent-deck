@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Deck — Six agents. One hand.</title>
+<meta name="description" content="Turn a Work Louder Creator Micro 2 into a physical control surface for AI agents. Try the five-layer simulator and install the open-source skill.">
+<meta property="og:title" content="Agent Deck — Six agents. One hand.">
+<meta property="og:description" content="Live T3 Code status lights, voice input and five layers of shortcuts. Play with the virtual Creator Micro 2.">
+<meta property="og:image" content="https://matrixy.github.io/agent-deck/assets/creator-micro-2.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5321'/%3E%3Cpath stroke='white' stroke-width='4' d='M8 10h16M8 16h16M8 22h10'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="deck.css">
+<script defer src="deck.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 36 32"><path fill="currentColor" d="M0 29 12 3h7L7 29zm10 0L22 3h7L17 29zm11 0 7-15 7 15z"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .6a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.24c-3.34.73-4.04-1.41-4.04-1.41-.55-1.38-1.34-1.75-1.34-1.75-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.32c0 .32.22.7.83.58A12 12 0 0 0 12 .6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><g stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></g></symbol>
+</defs></svg>
+<header class="wrap"><a class="brand" href="#"><svg><use href="#logo"/></svg>Agent Deck</a>
+<nav><a href="#demo">Playground</a><a href="#video">Film</a><a href="#features">Features</a><a href="#share">Share</a></nav>
+<a class="button" href="https://github.com/MaTriXy/agent-deck"><svg><use href="#github"/></svg>GitHub ↗</a></header>
+<main>
+<section class="wrap hero" id="demo">
+<div class="intro">
+<div class="eyebrow"><i></i> Open-source skill & RGB bridge</div>
+<h1>Six agents.<br>One hand<span>.</span></h1>
+<p>Turn your Work Louder Creator Micro 2 into an AI agent deck. See who needs you, jump to a thread, and answer by voice.</p>
+<button id="install" aria-label="Copy install command"><b>$</b> <code>npx skills add MaTriXy/agent-deck</code><svg><use href="#copy"/></svg></button>
+<div class="caption">Copy to install <span> / </span> macOS + Work Louder Input</div>
+</div>
+<div class="play">
+<div class="stage">
+<div class="readout"><span class="eyebrow"><i></i> Interactive demo</span><span>CM–02 / PRO</span></div>
+<div id="device">
+<img src="assets/creator-micro-2.png" alt="Work Louder Creator Micro 2 Pro with six frosted agent keys" draggable="false">
+<button id="dial" aria-label="Effort dial"></button>
+<button id="stick" aria-label="Open seven-slot joystick menu" aria-expanded="false"></button>
+<div id="keys"></div>
+<button id="mic" aria-label="Dual-mode microphone"></button>
+<button id="next" aria-label="Next layer"></button>
+<div id="radial" hidden><button id="close" aria-label="Close joystick menu">×</button></div>
+</div>
+<div id="legend"></div>
+</div>
+<div id="layers" aria-label="Choose a layer"></div>
+<div id="inspect" role="status"><strong></strong><div></div></div>
+</div>
+</section>
+<section class="wrap film" id="video">
+<div class="section-head"><div class="eyebrow"><i></i> Launch film · 0:41</div><h2>Watch it in action<span>.</span></h2></div>
+<div class="film-frame"><video controls playsinline preload="metadata" poster="media/agent-deck-poster.png"><source src="media/agent-deck-launch.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/agent-deck-launch.mp4">Download MP4</a>.</video></div>
+</section>
+<section class="dark" id="features"><div class="wrap">
+<div class="section-head"><div class="eyebrow"><i></i> How it works</div><h2>From prompt to keypress<span>.</span></h2></div>
+<div class="tiles">
+<article><div class="art terminal"><div>$ mine_sessions.py<br><span>›</span> git status &nbsp; × 42<br><span>›</span> /compact &nbsp; &nbsp; × 17<br><span>›</span> token=██████████</div></div>
+<div class="copy"><small>01 / Privacy</small><h3>Mine locally, leak nothing.</h3><p>The skill reads local T3 Code, Claude Code, Codex and Gemini histories to find repeat actions. It filters detected API keys, tokens, emails and IPv4 addresses from prompt examples before you share a report with a model like DeepSeek. Review it first.</p></div></article>
+<article><div class="art lights"><img loading="lazy" src="assets/agents.png" alt="Close-up of the RGB-lit agent keys"></div>
+<div class="copy"><small>02 / Live per-key RGB</small><h3>Look down. Jump in.</h3><p>Blue means thinking. Amber needs an answer. Green means done. Tap a lit key to focus its T3 Code thread. The local bridge talks to Work Louder InputKit over <code>ws://127.0.0.1:19147/input</code>.</p></div></article>
+<article><div class="art thumb"><img loading="lazy" src="assets/thumb.png" alt="The wide frosted thumb key on the Creator Micro 2"></div>
+<div class="copy"><small>03 / Dual-mode voice</small><h3>Two ways to talk.</h3><p>Tap the 2u mic key once for Handy dictation (⌘′). Double-tap for hands-free T3 raw audio (⌘⇧D). Your thumb stays in the same place across all five layers.</p></div></article>
+<article><div class="art coach"><div aria-hidden="true"><b>⌘</b><b>↗</b><b>◇</b><b>⌥</b><b>◉</b><b>+</b><b>⇧</b><b>↵</b></div></div>
+<div class="copy"><small>04 / Physical keycap coach</small><h3>Make it feel familiar.</h3><p>Show the skill a photo of your keycap tray. It recommends exactly where each cap goes, keeping related actions under the same fingers as you move between apps.</p></div></article>
+</div>
+<div class="adapt"><h3>Bring your own workflow.</h3><p>Adapt the skill to another Work Louder pad or AI harness. Map Rex, Ghostty, Handy or Raycast to your most-used keys. The included live LED bridge is built for T3 Code.</p></div>
+</div></section>
+<section id="share" class="wrap"><div><div class="eyebrow"><i></i> Build in public</div><h2>Share your<br>deck on X.</h2></div>
+<div class="post"><p id="tweet"></p><a class="button" id="intent" target="_blank" rel="noopener">Post on 𝕏 ↗</a><button id="copyPost"><svg><use href="#copy"/></svg>Copy post</button></div>
+</section>
+</main>
+<footer class="wrap"><div>Built by <a href="https://github.com/MaTriXy">MaTriXy</a> · <a href="https://x.com/elkriefy">@elkriefy</a></div><a href="https://worklouder.cc/creator-micro-2">Hardware imagery by Work Louder ↗</a><a href="https://github.com/MaTriXy/agent-deck">☆ Star on GitHub</a></footer>
+<div id="toast" role="status"></div>
+</body></html>

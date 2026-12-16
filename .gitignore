@@ -1,0 +1,7 @@
+# Local secrets, device backups, and runtime logs — never commit
+.bridge-token.json
+backups/
+bridge.log
+.DS_Store
+__pycache__/
+*.pyc

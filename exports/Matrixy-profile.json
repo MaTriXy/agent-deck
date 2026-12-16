@@ -1,0 +1,3000 @@
+{
+  "keyboard": "creator_micro_v2_pro",
+  "profile": {
+    "id": 0,
+    "name": "Matrixy",
+    "layers": [
+      {
+        "id": 0,
+        "name": "Agent Deck",
+        "color": "#00D4FF",
+        "layout": {
+          "joystick": {
+            "type": "RADIAL",
+            "sectors": [
+              {
+                "k": "KI_X",
+                "a1": 0.1875,
+                "a2": 0.3125
+              },
+              {
+                "k": "SA_7",
+                "a1": 0.3125,
+                "a2": 0.4375
+              },
+              {
+                "k": "SA_8",
+                "a1": 0.4375,
+                "a2": 0.5625
+              },
+              {
+                "k": "SA_9",
+                "a1": 0.5625,
+                "a2": 0.6875
+              },
+              {
+                "k": "SA_10",
+                "a1": 0.6875,
+                "a2": 0.8125
+              },
+              {
+                "k": "SA_11",
+                "a1": 0.8125,
+                "a2": 0.9375
+              },
+              {
+                "k": "SA_12",
+                "a1": 0.9375,
+                "a2": 0.0625
+              },
+              {
+                "k": "SA_13",
+                "a1": 0.0625,
+                "a2": 0.1875
+              }
+            ]
+          },
+          "base": [
+            [
+              {
+                "keycode": "SA_1",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_2",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "SA_3",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_4",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_5",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_6",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KM_3",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_2",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_5",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_4",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KC_NONE",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_1",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KI_LS2",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ],
+          "encoders": [
+            [
+              {
+                "keycode": "KA_19",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_20",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_18",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ]
+        },
+        "os": 0,
+        "lights": {
+          "backlight": {
+            "effect": "solid",
+            "brightness": 0.9,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 54527
+          },
+          "underglow": {
+            "effect": "solid",
+            "brightness": 0.85,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 54527
+          }
+        }
+      },
+      {
+        "id": 1,
+        "name": "Cockpit & Git",
+        "color": "#A855F7",
+        "layout": {
+          "joystick": {
+            "type": "RADIAL",
+            "sectors": [
+              {
+                "k": "KI_X",
+                "a1": 0.1875,
+                "a2": 0.3125
+              },
+              {
+                "k": "SA_14",
+                "a1": 0.3125,
+                "a2": 0.4375
+              },
+              {
+                "k": "SA_15",
+                "a1": 0.4375,
+                "a2": 0.5625
+              },
+              {
+                "k": "SA_16",
+                "a1": 0.5625,
+                "a2": 0.6875
+              },
+              {
+                "k": "SA_17",
+                "a1": 0.6875,
+                "a2": 0.8125
+              },
+              {
+                "k": "SA_18",
+                "a1": 0.8125,
+                "a2": 0.9375
+              },
+              {
+                "k": "SA_19",
+                "a1": 0.9375,
+                "a2": 0.0625
+              },
+              {
+                "k": "SA_20",
+                "a1": 0.0625,
+                "a2": 0.1875
+              }
+            ]
+          },
+          "base": [
+            [
+              {
+                "keycode": "KA_11",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_12",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KA_13",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_23",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_24",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_6",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KA_14",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_15",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_7",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_8",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KC_NONE",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_1",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KI_LS3",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ],
+          "encoders": [
+            [
+              {
+                "keycode": "KA_21",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_22",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_16",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ]
+        },
+        "os": 0,
+        "lights": {
+          "backlight": {
+            "effect": "solid",
+            "brightness": 0.9,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 11032055
+          },
+          "underglow": {
+            "effect": "solid",
+            "brightness": 0.85,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 11032055
+          }
+        }
+      },
+      {
+        "id": 2,
+        "name": "Founder & Apps",
+        "color": "#F59E0B",
+        "layout": {
+          "joystick": {
+            "type": "RADIAL",
+            "sectors": [
+              {
+                "k": "KI_X",
+                "a1": 0.1875,
+                "a2": 0.3125
+              },
+              {
+                "k": "SA_7",
+                "a1": 0.3125,
+                "a2": 0.4375
+              },
+              {
+                "k": "SA_8",
+                "a1": 0.4375,
+                "a2": 0.5625
+              },
+              {
+                "k": "SA_9",
+                "a1": 0.5625,
+                "a2": 0.6875
+              },
+              {
+                "k": "SA_10",
+                "a1": 0.6875,
+                "a2": 0.8125
+              },
+              {
+                "k": "SA_11",
+                "a1": 0.8125,
+                "a2": 0.9375
+              },
+              {
+                "k": "SA_12",
+                "a1": 0.9375,
+                "a2": 0.0625
+              },
+              {
+                "k": "SA_13",
+                "a1": 0.0625,
+                "a2": 0.1875
+              }
+            ]
+          },
+          "base": [
+            [
+              {
+                "keycode": "SA_21",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_22",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "SA_23",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_27",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_28",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_25",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "SA_24",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_26",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KI_CS_TOGGLE",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_29",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KC_NONE",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_1",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KI_LS4",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ],
+          "encoders": [
+            [
+              {
+                "keycode": "KC_VOLU",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KC_VOLD",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KC_MPLY",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ]
+        },
+        "os": 0,
+        "lights": {
+          "backlight": {
+            "effect": "solid",
+            "brightness": 0.9,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 16096779
+          },
+          "underglow": {
+            "effect": "solid",
+            "brightness": 0.85,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 16096779
+          }
+        }
+      },
+      {
+        "id": 3,
+        "name": "Rex Terminal",
+        "color": "#10B981",
+        "layout": {
+          "joystick": {
+            "type": "RADIAL",
+            "sectors": [
+              {
+                "k": "KI_X",
+                "a1": 0.1875,
+                "a2": 0.3125
+              },
+              {
+                "k": "SA_29",
+                "a1": 0.3125,
+                "a2": 0.4375
+              },
+              {
+                "k": "SA_30",
+                "a1": 0.4375,
+                "a2": 0.5625
+              },
+              {
+                "k": "SA_31",
+                "a1": 0.5625,
+                "a2": 0.6875
+              },
+              {
+                "k": "SA_32",
+                "a1": 0.6875,
+                "a2": 0.8125
+              },
+              {
+                "k": "SA_33",
+                "a1": 0.8125,
+                "a2": 0.9375
+              },
+              {
+                "k": "SA_34",
+                "a1": 0.9375,
+                "a2": 0.0625
+              },
+              {
+                "k": "SA_35",
+                "a1": 0.0625,
+                "a2": 0.1875
+              }
+            ]
+          },
+          "base": [
+            [
+              {
+                "keycode": "KA_30",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_31",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KA_39",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_40",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_32",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_34",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KA_36",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KC_ENT",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_35",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_33",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KC_NONE",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_1",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KI_LS5",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ],
+          "encoders": [
+            [
+              {
+                "keycode": "KA_37",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_38",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_33",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ]
+        },
+        "os": 0,
+        "lights": {
+          "backlight": {
+            "effect": "solid",
+            "brightness": 0.9,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 1096065
+          },
+          "underglow": {
+            "effect": "solid",
+            "brightness": 0.85,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 1096065
+          }
+        }
+      },
+      {
+        "id": 4,
+        "name": "Browser PR",
+        "color": "#F43F5E",
+        "layout": {
+          "joystick": {
+            "type": "RADIAL",
+            "sectors": [
+              {
+                "k": "KI_X",
+                "a1": 0.1875,
+                "a2": 0.3125
+              },
+              {
+                "k": "SA_36",
+                "a1": 0.3125,
+                "a2": 0.4375
+              },
+              {
+                "k": "SA_37",
+                "a1": 0.4375,
+                "a2": 0.5625
+              },
+              {
+                "k": "SA_38",
+                "a1": 0.5625,
+                "a2": 0.6875
+              },
+              {
+                "k": "SA_39",
+                "a1": 0.6875,
+                "a2": 0.8125
+              },
+              {
+                "k": "SA_40",
+                "a1": 0.8125,
+                "a2": 0.9375
+              },
+              {
+                "k": "SA_41",
+                "a1": 0.9375,
+                "a2": 0.0625
+              },
+              {
+                "k": "SA_42",
+                "a1": 0.0625,
+                "a2": 0.1875
+              }
+            ]
+          },
+          "base": [
+            [
+              {
+                "keycode": "KA_46",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_47",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KA_44",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_39",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_41",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_43",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KA_34",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_42",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_45",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_33",
+                "delay": 0,
+                "actionType": 1
+              }
+            ],
+            [
+              {
+                "keycode": "KC_NONE",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KM_1",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KI_LS1",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ],
+          "encoders": [
+            [
+              {
+                "keycode": "KA_21",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_22",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "KA_42",
+                "delay": 0,
+                "actionType": 1
+              }
+            ]
+          ]
+        },
+        "os": 0,
+        "lights": {
+          "backlight": {
+            "effect": "solid",
+            "brightness": 0.9,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 16007006
+          },
+          "underglow": {
+            "effect": "solid",
+            "brightness": 0.85,
+            "speed": 0.5,
+            "magic": 1,
+            "color": 16007006
+          }
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": 1,
+      "name": "Handy Dictate (Cmd+')",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_QUOT",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "T3 Raw Audio (Cmd+Shift+D)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_D",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Send & Next Thread (Cmd+Enter)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_ENT",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Steer Queued (Ctrl+Enter)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_ENT",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Send Background (Cmd+Opt+Enter)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LALT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_ENT",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LALT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Thread Undo (Cmd+Z)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_Z",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "New Thread (Cmd+N)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_N",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "New Local Thread (Cmd+Shift+N)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_N",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "New Scratch Thread (Cmd+Opt+N)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LALT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_N",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LALT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Command Palette (Cmd+K)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_K",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Model Picker (Cmd+Shift+M)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_M",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Mode Toggle (Cmd+Shift+A)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_A",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Diff Toggle (Cmd+D)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_D",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Terminal Toggle (Cmd+J)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_J",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Preview Toggle (Cmd+Shift+J)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_J",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Settle Thread (Cmd+Shift+S)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_S",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Pin Thread (Cmd+Shift+P)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_P",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Usage Dashboard (Cmd+U)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_U",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Effort Up (Ctrl+Shift+.)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_DOT",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Effort Down (Ctrl+Shift+,)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_COMM",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Recent Thread Next (Ctrl+Tab)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_TAB",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Recent Thread Prev (Ctrl+Shift+Tab)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_TAB",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Worktree (Cmd+Shift+X)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_X",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Branch (Cmd+Shift+G)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_G",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Copy PR # (Cmd+Shift+K)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_K",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Copy Thread Ref (Cmd+Shift+C)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_C",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "File Picker (Cmd+P)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_P",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Stash Prompt (Cmd+S)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_S",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Screenshot to Clipboard",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_4",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Rex Split Right (Cmd+D)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_D",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Rex Split Down (Cmd+Shift+D)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_D",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Rex Zoom Pane (Cmd+Shift+Enter)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_ENT",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "New Tab (Cmd+T)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_T",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Close Pane/Tab (Cmd+W)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_W",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Clear Terminal (Cmd+K)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_K",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Interrupt (Ctrl+C)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_C",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LCTL",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Next Tab (Cmd+Shift+])",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_RBRC",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Prev Tab (Cmd+Shift+[)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LBRC",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Copy (Cmd+C)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_C",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Paste (Cmd+V)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_V",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Reopen Tab (Cmd+Shift+T)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_T",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LSFT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Reload (Cmd+R)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_R",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "DevTools (Cmd+Opt+I)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LALT",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_I",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LALT",
+          "delay": 0,
+          "actionType": 0
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Focus URL (Cmd+L)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_L",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Find (Cmd+F)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_F",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Back (Cmd+[)",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LBRC",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Forward (Cmd+])",
+      "color": null,
+      "icon": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_RBRC",
+          "delay": 10,
+          "actionType": 2
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
+    }
+  ],
+  "multiactions": [
+    {
+      "id": 1,
+      "name": "Mic: Tap Handy / 2x T3 Audio",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_1",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KA_2",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 2,
+      "name": "Yeet: Send+Next / Hold Steer / 2x BG",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_3",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KA_4",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KA_5",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 3,
+      "name": "No Mstk: Stop / Hold Undo",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KC_ESC",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KA_6",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 4,
+      "name": "Compose: New / Hold Local / 2x Scratch",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_7",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KA_8",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KA_9",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 5,
+      "name": "Grid: Cmd Palette / Hold CheatSheet",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_10",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KI_CS_TOGGLE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 6,
+      "name": "Settle / Hold Pin",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_16",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KA_17",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 7,
+      "name": "Copy PR# / Hold Ref",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_25",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KA_26",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 8,
+      "name": "File Picker / Hold Stash",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KA_27",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KA_28",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 9,
+      "name": "Layer: L2 / 2x L3",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KI_LS2",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KI_LS3",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 10,
+      "name": "Layer: L1 / 2x L3",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "KI_LS1",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KI_LS3",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    },
+    {
+      "id": 11,
+      "name": "Back to T3 / Hold L1",
+      "color": null,
+      "icon": null,
+      "tap": {
+        "keycode": "SA_21",
+        "delay": 0,
+        "actionType": 1
+      },
+      "onHold": {
+        "keycode": "KI_LS1",
+        "delay": 0,
+        "actionType": 1
+      },
+      "doubleTap": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tapHold": {
+        "keycode": "KC_NONE",
+        "delay": 0,
+        "actionType": 1
+      },
+      "tappingTerms": 200
+    }
+  ],
+  "smartActions": [
+    {
+      "id": 1,
+      "name": "Agent 1 (Live LED)",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "t3.agent.1"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Agent 2 (Live LED)",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "t3.agent.2"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Agent 3 (Live LED)",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "t3.agent.3"
+      }
+    },
+    {
+      "id": 4,
+      "name": "Agent 4 (Live LED)",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "t3.agent.4"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Agent 5 (Live LED)",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "t3.agent.5"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Agent 6 (Live LED)",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "t3.agent.6"
+      }
+    },
+    {
+      "id": 7,
+      "name": "status?",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "status?"
+      }
+    },
+    {
+      "id": 8,
+      "name": "ok, continue",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "ok, continue"
+      }
+    },
+    {
+      "id": 9,
+      "name": "/compact",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/compact"
+      }
+    },
+    {
+      "id": 10,
+      "name": "PR merged",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "PR merged"
+      }
+    },
+    {
+      "id": 11,
+      "name": "auth done",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "auth done"
+      }
+    },
+    {
+      "id": 12,
+      "name": "LGTM \u2014 merge PR",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "LGTM \u2014 please merge the PR and clean up."
+      }
+    },
+    {
+      "id": 13,
+      "name": "Tag Codex Review",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "plz tag codex to review"
+      }
+    },
+    {
+      "id": 14,
+      "name": "/plan",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/plan "
+      }
+    },
+    {
+      "id": 15,
+      "name": "/grill-me",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/grill-me "
+      }
+    },
+    {
+      "id": 16,
+      "name": "/boost",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/boost "
+      }
+    },
+    {
+      "id": 17,
+      "name": "/learn",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/learn "
+      }
+    },
+    {
+      "id": 18,
+      "name": "Review Agent Skill",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "Use the review-agent skill to audit this diff for bugs, edge cases, and regressions."
+      }
+    },
+    {
+      "id": 19,
+      "name": "Commit, Push & PR",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "Commit these changes, push the branch, and open a clean PR."
+      }
+    },
+    {
+      "id": 20,
+      "name": "Build, Test & Fix",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "Run the build and tests, and fix any failures."
+      }
+    },
+    {
+      "id": 21,
+      "name": "Focus T3 Code",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "T3 Code (Nightly)",
+        "path": "/Applications/T3 Code (Nightly).app"
+      }
+    },
+    {
+      "id": 22,
+      "name": "Focus Rex",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "Rex",
+        "path": "/Applications/Rex.app"
+      }
+    },
+    {
+      "id": 23,
+      "name": "Focus Chrome",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "Google Chrome",
+        "path": "/Applications/Google Chrome.app"
+      }
+    },
+    {
+      "id": 24,
+      "name": "Focus Slack",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "Slack",
+        "path": "/Applications/Slack.app"
+      }
+    },
+    {
+      "id": 25,
+      "name": "Focus Xcode",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "Xcode",
+        "path": "/Applications/Xcode.app"
+      }
+    },
+    {
+      "id": 26,
+      "name": "Focus Raycast",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "Raycast",
+        "path": "/Applications/Raycast.app"
+      }
+    },
+    {
+      "id": 27,
+      "name": "Focus WhatsApp",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "WhatsApp",
+        "path": "/Applications/WhatsApp.app"
+      }
+    },
+    {
+      "id": 28,
+      "name": "Focus Telegram",
+      "color": null,
+      "icon": null,
+      "type": "APP_STEP",
+      "payload": {
+        "name": "Telegram",
+        "path": "/Applications/Telegram.app"
+      }
+    },
+    {
+      "id": 29,
+      "name": "git status",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "git status"
+      }
+    },
+    {
+      "id": 30,
+      "name": "git diff --stat",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "git diff --stat"
+      }
+    },
+    {
+      "id": 31,
+      "name": "git push",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "git push"
+      }
+    },
+    {
+      "id": 32,
+      "name": "rex ls",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "rex ls"
+      }
+    },
+    {
+      "id": 33,
+      "name": "/clear",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/clear"
+      }
+    },
+    {
+      "id": 34,
+      "name": "/compact",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/compact"
+      }
+    },
+    {
+      "id": 35,
+      "name": "/usage",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "/usage"
+      }
+    },
+    {
+      "id": 36,
+      "name": "LGTM",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "LGTM \u2014 approved!"
+      }
+    },
+    {
+      "id": 37,
+      "name": "PR merged",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "PR merged"
+      }
+    },
+    {
+      "id": 38,
+      "name": "@codex review",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "@codex review"
+      }
+    },
+    {
+      "id": 39,
+      "name": "Address comments",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "Please address the review comments."
+      }
+    },
+    {
+      "id": 40,
+      "name": "Rebase main",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "Please rebase on latest main."
+      }
+    },
+    {
+      "id": 41,
+      "name": "Check CI",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "CI failed \u2014 please inspect logs and fix."
+      }
+    },
+    {
+      "id": 42,
+      "name": "Ready to merge",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "Looks good, ready to merge."
+      }
+    }
+  ],
+  "actionGroups": [
+    {
+      "id": 0,
+      "name": "Matrixy",
+      "actionIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ]
+    }
+  ],
+  "multiactionGroups": [
+    {
+      "id": 0,
+      "name": "Matrixy",
+      "actionIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    }
+  ],
+  "smartActionGroups": [
+    {
+      "id": 0,
+      "name": "Matrixy",
+      "actionIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42
+      ]
+    }
+  ]
+}

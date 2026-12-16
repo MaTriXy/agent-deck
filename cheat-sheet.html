@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Matrixy — 5-Layer Creator Micro 2 Pro Keymap</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    color: var(--foreground, #e6edf3);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif);
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    cursor: pointer;
+    border: 1px solid var(--border, #2a3241);
+    background: var(--card, #141923);
+    color: var(--muted-foreground, #9ca3af);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .tab .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .tab.active {
+    color: var(--foreground, #fff);
+    border-color: var(--ring, #38bdf8);
+    background: var(--secondary, #1c2331);
+  }
+  .panel { display: none; }
+  .panel.active { display: grid; grid-template-columns: 1.38fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 620px) {
+    .panel.active { grid-template-columns: 1fr; }
+  }
+
+  .pad {
+    background: var(--card, #111620);
+    border-radius: 18px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 72px);
+    gap: 7px;
+    border: 2px solid var(--border, #263042);
+  }
+  .p-l1 .pad { border-color: rgba(0, 212, 255, 0.55); }
+  .p-l2 .pad { border-color: rgba(168, 85, 247, 0.55); }
+  .p-l3 .pad { border-color: rgba(245, 158, 11, 0.55); }
+  .p-l4 .pad { border-color: rgba(16, 185, 129, 0.55); }
+  .p-l5 .pad { border-color: rgba(59, 130, 246, 0.55); }
+
+  .key {
+    border-radius: 10px;
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    overflow: hidden;
+  }
+  .key.black {
+    background: #181d27;
+    border: 1px solid #374151;
+    color: #f9fafb;
+  }
+  .key.frosted {
+    border: 1px solid rgba(255,255,255,0.16);
+    color: var(--foreground, #f8fafc);
+  }
+  .p-l1 .key.frosted { background: rgba(0, 212, 255, 0.14); border-color: rgba(0, 212, 255, 0.42); }
+  .p-l2 .key.frosted { background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.42); }
+  .p-l3 .key.frosted { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.42); }
+  .p-l4 .key.frosted { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.42); }
+  .p-l5 .key.frosted { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.42); }
+
+  .key.led-blue { background: rgba(59,130,246,0.22); border: 1px solid rgba(59,130,246,0.7); }
+  .key.led-green { background: rgba(34,197,94,0.20); border: 1px solid rgba(34,197,94,0.65); }
+  .key.led-amber { background: rgba(245,158,11,0.20); border: 1px solid rgba(245,158,11,0.65); }
+  .key.led-white { background: rgba(226,232,240,0.10); border: 1px solid rgba(226,232,240,0.35); }
+
+  .key.dial, .key.joy {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2d3748, #111827);
+    border: 2px solid #4b5563;
+    color: #f9fafb;
+    justify-content: center;
+    align-items: center;
+  }
+  .key.logo {
+    background: transparent;
+    border: 1px dashed var(--border, #334155);
+    color: var(--muted-foreground, #6b7280);
+    justify-content: center;
+    align-items: center;
+  }
+  .key.span2 { grid-column: span 2; }
+  .cap { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.72; }
+  .main { font-size: 10.5px; font-weight: 700; line-height: 1.15; }
+  .hint { font-size: 8.5px; opacity: 0.78; line-height: 1.1; }
+
+  .side {
+    background: var(--card, #111620);
+    border: 1px solid var(--border, #263042);
+    border-radius: var(--radius, 12px);
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .side h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground, #9ca3af); }
+  .rlist { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; }
+  .rlist li { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border, #1f2937); }
+  .rlist li:last-child { border-bottom: none; padding-bottom: 0; }
+  .pill { font-family: var(--font-mono, monospace); font-size: 10px; color: var(--muted-foreground, #9ca3af); white-space: nowrap; }
+  .note { font-size: 11px; color: var(--muted-foreground, #9ca3af); line-height: 1.38; }
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('l1', this)"><span class="dot" style="background:#00d4ff"></span>L1: Agent Deck (T3)</button>
+    <button class="tab" onclick="showTab('l2', this)"><span class="dot" style="background:#a855f7"></span>L2: Cockpit &amp; Git</button>
+    <button class="tab" onclick="showTab('l3', this)"><span class="dot" style="background:#f59e0b"></span>L3: Founder &amp; Apps</button>
+    <button class="tab" onclick="showTab('l4', this)"><span class="dot" style="background:#10b981"></span>L4: Rex Terminal</button>
+    <button class="tab" onclick="showTab('l5', this)"><span class="dot" style="background:#3b82f6"></span>L5: Browser PR</button>
+  </div>
+
+  <!-- LAYER 1 -->
+  <div id="l1" class="panel p-l1 active">
+    <div class="pad">
+      <div class="key dial"><div class="main">Effort −/+</div><div class="hint">Click: ⌘U</div></div>
+      <div class="key frosted led-blue"><div class="cap">Live LED</div><div class="main">Agent 1</div><div class="hint">Tap: ⌘1</div></div>
+      <div class="key frosted led-green"><div class="cap">Live LED</div><div class="main">Agent 2</div><div class="hint">Tap: ⌘2</div></div>
+      <div class="key joy"><div class="main">7× Reply</div><div class="hint">Radial</div></div>
+
+      <div class="key frosted led-amber"><div class="cap">Live LED</div><div class="main">Agent 3</div><div class="hint">Tap: ⌘3</div></div>
+      <div class="key frosted led-white"><div class="cap">Live LED</div><div class="main">Agent 4</div><div class="hint">Tap: ⌘4</div></div>
+      <div class="key frosted led-white"><div class="cap">Live LED</div><div class="main">Agent 5</div><div class="hint">Tap: ⌘5</div></div>
+      <div class="key frosted led-white"><div class="cap">Live LED</div><div class="main">Agent 6</div><div class="hint">Tap: ⌘6</div></div>
+
+      <div class="key black"><div class="cap">no mstk</div><div class="main">Stop (Esc)</div><div class="hint">Hold: Undo</div></div>
+      <div class="key black"><div class="cap">yeet</div><div class="main">Send+Next</div><div class="hint">Hold:Steer 2×:BG</div></div>
+      <div class="key black"><div class="cap">❖ Grid</div><div class="main">Cmd Pal</div><div class="hint">Hold: Sheet</div></div>
+      <div class="key black"><div class="cap">✎ New</div><div class="main">Thread</div><div class="hint">Hold:Loc 2×:Scr</div></div>
+
+      <div class="key logo"><div class="main">M</div><div class="hint">L1 Cyan</div></div>
+      <div class="key black span2"><div class="cap">🎙️ 2u Mic (All 5 Layers)</div><div class="main">Tap: Handy (⌘')</div><div class="hint">2× Tap: T3 Raw Audio (⌘⇧D)</div></div>
+      <div class="key frosted"><div class="cap">Layer</div><div class="main">→ L2</div><div class="hint">2× → L3</div></div>
+    </div>
+    <div class="side">
+      <h3>L1 Radial — 7 Fast Replies</h3>
+      <ul class="rlist">
+        <li><span><b>1.</b> status?</span><span class="pill">325+×</span></li>
+        <li><span><b>2.</b> ok, continue</span><span class="pill">582+×</span></li>
+        <li><span><b>3.</b> /compact</span><span class="pill">239×</span></li>
+        <li><span><b>4.</b> PR merged</span><span class="pill">117+×</span></li>
+        <li><span><b>5.</b> auth done</span><span class="pill">47+×</span></li>
+        <li><span><b>6.</b> LGTM — merge PR</span><span class="pill">ship</span></li>
+        <li><span><b>7.</b> plz tag codex to review</span><span class="pill">review</span></li>
+      </ul>
+      <div class="note"><b>Live LEDs:</b> Blue pulse = Thinking • Amber pulse = Needs input • Green = Done • Red = Error • Dim White = Idle.</div>
+    </div>
+  </div>
+
+  <!-- LAYER 2 -->
+  <div id="l2" class="panel p-l2">
+    <div class="pad">
+      <div class="key dial"><div class="main">Threads</div><div class="hint">Click: Settle</div></div>
+      <div class="key frosted"><div class="cap">Model</div><div class="main">Picker</div><div class="hint">⌘⇧M</div></div>
+      <div class="key frosted"><div class="cap">Mode</div><div class="main">Plan/Auto</div><div class="hint">⌘⇧A</div></div>
+      <div class="key joy"><div class="main">7× Skills</div><div class="hint">Radial</div></div>
+
+      <div class="key frosted"><div class="cap">Code</div><div class="main">Diff</div><div class="hint">⌘D</div></div>
+      <div class="key frosted"><div class="cap">Git</div><div class="main">Worktree</div><div class="hint">⌘⇧X</div></div>
+      <div class="key frosted"><div class="cap">Git</div><div class="main">Branch</div><div class="hint">⌘⇧G</div></div>
+      <div class="key frosted"><div class="cap">Thread</div><div class="main">Settle</div><div class="hint">Hold: Pin</div></div>
+
+      <div class="key frosted"><div class="cap">Shell</div><div class="main">Terminal</div><div class="hint">⌘J</div></div>
+      <div class="key frosted"><div class="cap">UI</div><div class="main">Preview</div><div class="hint">⌘⇧J</div></div>
+      <div class="key frosted"><div class="cap">Copy</div><div class="main">PR #</div><div class="hint">Hold: Ref</div></div>
+      <div class="key frosted"><div class="cap">Files</div><div class="main">Picker</div><div class="hint">Hold: Stash</div></div>
+
+      <div class="key logo"><div class="main">M</div><div class="hint">L2 Purple</div></div>
+      <div class="key black span2"><div class="cap">🎙️ 2u Mic</div><div class="main">Tap: Handy (⌘')</div><div class="hint">2× Tap: T3 Raw Audio (⌘⇧D)</div></div>
+      <div class="key frosted"><div class="cap">Layer</div><div class="main">→ L1</div><div class="hint">2× → L3</div></div>
+    </div>
+    <div class="side">
+      <h3>L2 Radial — 7 Skills &amp; Workflows</h3>
+      <ul class="rlist">
+        <li><span><b>1.</b> /plan</span><span class="pill">plan</span></li>
+        <li><span><b>2.</b> /grill-me</span><span class="pill">interview</span></li>
+        <li><span><b>3.</b> /boost</span><span class="pill">deep</span></li>
+        <li><span><b>4.</b> /learn</span><span class="pill">persist</span></li>
+        <li><span><b>5.</b> review-agent skill audit</span><span class="pill">review</span></li>
+        <li><span><b>6.</b> Commit, push &amp; open PR</span><span class="pill">git</span></li>
+        <li><span><b>7.</b> Build, test &amp; fix failures</span><span class="pill">verify</span></li>
+      </ul>
+      <div class="note"><b>Dial:</b> Rotate recent threads (<span class="pill">⌃Tab</span> / <span class="pill">⌃⇧Tab</span>), click to Settle (<span class="pill">⌘⇧S</span>).</div>
+    </div>
+  </div>
+
+  <!-- LAYER 3 -->
+  <div id="l3" class="panel p-l3">
+    <div class="pad">
+      <div class="key dial"><div class="main">Vol −/+</div><div class="hint">Click: Play</div></div>
+      <div class="key frosted"><div class="cap">App</div><div class="main">T3 Code</div><div class="hint">Focus</div></div>
+      <div class="key frosted"><div class="cap">App</div><div class="main">Rex</div><div class="hint">Focus</div></div>
+      <div class="key joy"><div class="main">7× Reply</div><div class="hint">Radial</div></div>
+
+      <div class="key frosted"><div class="cap">App</div><div class="main">Chrome</div><div class="hint">Focus</div></div>
+      <div class="key black"><div class="cap">App</div><div class="main">WhatsApp</div><div class="hint">Focus</div></div>
+      <div class="key black"><div class="cap">App</div><div class="main">Telegram</div><div class="hint">Focus</div></div>
+      <div class="key frosted"><div class="cap">App</div><div class="main">Xcode</div><div class="hint">Focus</div></div>
+
+      <div class="key frosted"><div class="cap">App</div><div class="main">Slack</div><div class="hint">Focus</div></div>
+      <div class="key black"><div class="cap">Help</div><div class="main">CheatSheet</div><div class="hint">Toggle</div></div>
+      <div class="key black"><div class="cap">Clip</div><div class="main">Screenshot</div><div class="hint">⌘⌃⇧4</div></div>
+      <div class="key frosted"><div class="cap">App</div><div class="main">Raycast</div><div class="hint">Focus</div></div>
+
+      <div class="key logo"><div class="main">M</div><div class="hint">L3 Amber</div></div>
+      <div class="key black span2"><div class="cap">🎙️ 2u Mic</div><div class="main">Tap: Handy (⌘')</div><div class="hint">2× Tap: T3 Raw Audio (⌘⇧D)</div></div>
+      <div class="key frosted"><div class="cap">Layer</div><div class="main">→ L1</div><div class="hint">Back</div></div>
+    </div>
+    <div class="side">
+      <h3>L3 — Founder &amp; App Switcher</h3>
+      <div class="note">Double-tap the bottom-right key from L1 or L2 to reach this layer. Tap any app key to focus it instantly, or tap bottom-right to jump straight back to L1.</div>
+    </div>
+  </div>
+
+  <!-- LAYER 4 -->
+  <div id="l4" class="panel p-l4">
+    <div class="pad">
+      <div class="key dial"><div class="main">Tabs −/+</div><div class="hint">Click: ⌘T</div></div>
+      <div class="key frosted"><div class="cap">Rex</div><div class="main">Split →</div><div class="hint">⌘D</div></div>
+      <div class="key frosted"><div class="cap">Rex</div><div class="main">Split ↓</div><div class="hint">⌘⇧D</div></div>
+      <div class="key joy"><div class="main">7× CLI</div><div class="hint">Radial</div></div>
+
+      <div class="key frosted"><div class="cap">Edit</div><div class="main">Copy</div><div class="hint">⌘C</div></div>
+      <div class="key black"><div class="cap">Stop</div><div class="main">Ctrl+C</div><div class="hint">Interrupt</div></div>
+      <div class="key black"><div class="cap">Run</div><div class="main">Enter</div><div class="hint">Return</div></div>
+      <div class="key frosted"><div class="cap">Rex</div><div class="main">Zoom Pane</div><div class="hint">⌘⇧↵</div></div>
+
+      <div class="key frosted"><div class="cap">Edit</div><div class="main">Paste</div><div class="hint">⌘V</div></div>
+      <div class="key black"><div class="cap">Shell</div><div class="main">Clear</div><div class="hint">⌘K</div></div>
+      <div class="key black"><div class="cap">Tab</div><div class="main">New Tab</div><div class="hint">⌘T</div></div>
+      <div class="key frosted"><div class="cap">Pane</div><div class="main">Close</div><div class="hint">⌘W</div></div>
+
+      <div class="key logo"><div class="main">M</div><div class="hint">L4 Green</div></div>
+      <div class="key black span2"><div class="cap">🎙️ 2u Mic</div><div class="main">Tap: Handy (⌘')</div><div class="hint">2× Tap: T3 Raw Audio (⌘⇧D)</div></div>
+      <div class="key frosted"><div class="cap">Jump</div><div class="main">→ T3 Code</div><div class="hint">Hold: L1</div></div>
+    </div>
+    <div class="side">
+      <h3>L4 Radial — Rex &amp; Git CLI</h3>
+      <ul class="rlist">
+        <li><span><b>1.</b> git status</span><span class="pill">git</span></li>
+        <li><span><b>2.</b> git diff --stat</span><span class="pill">git</span></li>
+        <li><span><b>3.</b> git push</span><span class="pill">git</span></li>
+        <li><span><b>4.</b> rex ls</span><span class="pill">sessions</span></li>
+        <li><span><b>5.</b> /clear</span><span class="pill">923×</span></li>
+        <li><span><b>6.</b> /compact</span><span class="pill">239×</span></li>
+        <li><span><b>7.</b> /usage</span><span class="pill">289×</span></li>
+      </ul>
+      <div class="note"><b>Auto-active</b> whenever <b>Rex</b> is focused. Tap bottom-right to jump straight back to T3 Code.</div>
+    </div>
+  </div>
+
+  <!-- LAYER 5 -->
+  <div id="l5" class="panel p-l5">
+    <div class="pad">
+      <div class="key dial"><div class="main">Tabs −/+</div><div class="hint">Click: ⌘R</div></div>
+      <div class="key frosted"><div class="cap">Nav</div><div class="main">Back</div><div class="hint">⌘[</div></div>
+      <div class="key frosted"><div class="cap">Nav</div><div class="main">Forward</div><div class="hint">⌘]</div></div>
+      <div class="key joy"><div class="main">7× PR</div><div class="hint">Radial</div></div>
+
+      <div class="key frosted"><div class="cap">Bar</div><div class="main">URL</div><div class="hint">⌘L</div></div>
+      <div class="key black"><div class="cap">Tab</div><div class="main">Close</div><div class="hint">⌘W</div></div>
+      <div class="key black"><div class="cap">Page</div><div class="main">Reload</div><div class="hint">⌘R</div></div>
+      <div class="key frosted"><div class="cap">Dev</div><div class="main">DevTools</div><div class="hint">⌘⌥I</div></div>
+
+      <div class="key frosted"><div class="cap">Edit</div><div class="main">Copy</div><div class="hint">⌘C</div></div>
+      <div class="key black"><div class="cap">Page</div><div class="main">Find</div><div class="hint">⌘F</div></div>
+      <div class="key black"><div class="cap">Tab</div><div class="main">New Tab</div><div class="hint">⌘T</div></div>
+      <div class="key frosted"><div class="cap">Tab</div><div class="main">Reopen</div><div class="hint">⌘⇧T</div></div>
+
+      <div class="key logo"><div class="main">M</div><div class="hint">L5 Blue</div></div>
+      <div class="key black span2"><div class="cap">🎙️ 2u Mic</div><div class="main">Tap: Handy (⌘')</div><div class="hint">2× Tap: T3 Raw Audio (⌘⇧D)</div></div>
+      <div class="key frosted"><div class="cap">Jump</div><div class="main">→ T3 Code</div><div class="hint">Hold: L1</div></div>
+    </div>
+    <div class="side">
+      <h3>L5 Radial — GitHub PR Review</h3>
+      <ul class="rlist">
+        <li><span><b>1.</b> LGTM — approved!</span><span class="pill">approve</span></li>
+        <li><span><b>2.</b> PR merged</span><span class="pill">merge</span></li>
+        <li><span><b>3.</b> @codex review</span><span class="pill">review</span></li>
+        <li><span><b>4.</b> Address review comments</span><span class="pill">fix</span></li>
+        <li><span><b>5.</b> Rebase on latest main</span><span class="pill">git</span></li>
+        <li><span><b>6.</b> CI failed — inspect &amp; fix</span><span class="pill">ci</span></li>
+        <li><span><b>7.</b> Looks good, ready to merge</span><span class="pill">ship</span></li>
+      </ul>
+      <div class="note"><b>Auto-active</b> whenever <b>Google Chrome</b> is focused.</div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

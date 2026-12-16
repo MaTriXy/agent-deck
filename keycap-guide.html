@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Creator Micro 2 Pro — Physical Keycap Placement Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    color: var(--foreground, #e6edf3);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif);
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 600px) { .wrap { grid-template-columns: 1fr; } }
+
+  .board {
+    background: #0d1118;
+    border-radius: 22px;
+    padding: 14px;
+    border: 2.5px solid #00d4ff;
+    box-shadow: 0 0 24px rgba(0,212,255,0.16);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 68px);
+    gap: 8px;
+  }
+  .k {
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4px;
+  }
+  .frosted {
+    background: linear-gradient(145deg, rgba(255,200,190,0.28), rgba(0,212,255,0.18));
+    border: 1.5px solid rgba(255,255,255,0.45);
+    color: #fff;
+  }
+  .frosted-l {
+    background: linear-gradient(145deg, rgba(0,212,255,0.30), rgba(168,85,247,0.25));
+    border: 1.5px solid #00d4ff;
+    color: #fff;
+  }
+  .black {
+    background: #171b24;
+    border: 1.5px solid #4b5563;
+    color: #f9fafb;
+  }
+  .dial, .joy {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #374151, #111827);
+    border: 2px solid #6b7280;
+    color: #e5e7eb;
+  }
+  .logo {
+    border: 1px dashed #334155;
+    color: #6b7280;
+  }
+  .span2 { grid-column: span 2; }
+  .icon { font-size: 16px; font-weight: 800; line-height: 1.1; }
+  .word { font-size: 12px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+  .sub { font-size: 8.5px; opacity: 0.78; margin-top: 2px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.55); margin-bottom: 3px; }
+
+  .legend {
+    background: var(--card, #111620);
+    border: 1px solid var(--border, #263042);
+    border-radius: var(--radius, 14px);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend h3 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground, #9ca3af); }
+  .row-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .tag {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--secondary, #1f2937);
+    color: var(--foreground, #fff);
+    min-width: 68px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="board">
+      <div class="k dial"><div class="word">DIAL</div><div class="sub">Knob</div></div>
+      <div class="k frosted"><div class="dot"></div><div class="sub">Frosted #1</div></div>
+      <div class="k frosted"><div class="dot"></div><div class="sub">Frosted #2</div></div>
+      <div class="k joy"><div class="word">JOY</div><div class="sub">Stick</div></div>
+
+      <div class="k frosted"><div class="dot"></div><div class="sub">Frosted #3</div></div>
+      <div class="k frosted"><div class="dot"></div><div class="sub">Frosted #4</div></div>
+      <div class="k frosted"><div class="dot"></div><div class="sub">Frosted #5</div></div>
+      <div class="k frosted"><div class="dot"></div><div class="sub">Frosted #6</div></div>
+
+      <div class="k black"><div class="word">no<br/>mstk</div><div class="sub">Stop/Close</div></div>
+      <div class="k black"><div class="word">yeet</div><div class="sub">Send/Go</div></div>
+      <div class="k black"><div class="icon">❖</div><div class="sub">Palette/Find</div></div>
+      <div class="k black"><div class="icon">✎</div><div class="sub">New/Create</div></div>
+
+      <div class="k logo"><div class="word">M</div><div class="sub">LEDs</div></div>
+      <div class="k black span2"><div class="icon">🎙️</div><div class="sub">2u Mic (Handy / 2× T3)</div></div>
+      <div class="k frosted-l"><div class="dot"></div><div class="sub">Frosted #7</div><div class="sub">Layer →</div></div>
+    </div>
+
+    <div class="legend">
+      <h3>Exact Keycap Placement (Using Your Existing Caps)</h3>
+      <div class="row-item"><span class="tag">Top 2 Rows</span><span><b>6 Frosted Clear Caps</b> — rotate them so the tiny icons all face the same direction. They glow live per T3 Agent on Layer 1.</span></div>
+      <div class="row-item"><span class="tag">Row 2 (4)</span><span><b>Left → Right:</b> <b>no mstk</b> &nbsp;|&nbsp; <b>yeet</b> &nbsp;|&nbsp; <b>❖ (4-circle grid)</b> &nbsp;|&nbsp; <b>✎ (Compose)</b>.</span></div>
+      <div class="row-item"><span class="tag">Row 3 Mid</span><span><b>2u 🎙️ Mic</b> stays right where it is.</span></div>
+      <div class="row-item"><span class="tag">Row 3 Right</span><span><b>7th Frosted Clear Cap</b> (next to 2u Mic) — glows with your active layer color and cycles <b>L1 → L2 → L3 → L4 → L5 → L1</b>. *(Or swap for a Layer/Cycle icon cap if you have one in the box!)*</span></div>
+    </div>
+  </div>
+</body>
+</html>
