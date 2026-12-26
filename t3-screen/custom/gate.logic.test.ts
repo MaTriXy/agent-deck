@@ -23,7 +23,7 @@ const stateOf = (gate: ReturnType<typeof readGate>) =>
   Object.fromEntries(gate.reviews.map(({ name, state }) => [name, state]));
 const codex = (sha: string, unresolved = false, login = "chatgpt-codex-connector") =>
   comment(
-    `### Codex review\n\n<!-- codex-review-state:v1 {"code_review":{"commit_sha":"${sha}","has_unresolved_findings":${unresolved},"status":"completed"}} -->`,
+    `<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {"code_review":{"commit_sha":"${sha}","has_unresolved_findings":${unresolved},"status":"completed"}} -->`,
     login,
   );
 
@@ -63,6 +63,14 @@ describe("readGate", () => {
     expect(stateOf(readGate([codex(HEAD)], HEAD)).codex).toBe("clear");
     expect(stateOf(readGate([codex(HEAD, true)], HEAD)).codex).toBe("problems");
     expect(stateOf(readGate([codex(HEAD, false, "someone")], HEAD)).codex).toBe("missing");
+  });
+
+  it("ignores a result Codex only repeats in a reply", () => {
+    const real = codex(HEAD);
+    const mark = real.body.split("\n")[1]!;
+    const replies = [mark, `You wrote:\n${mark}`, `\`\`\`\n${mark}\n\`\`\``, `> ${real.body}`];
+    for (const body of replies)
+      expect(stateOf(readGate([{ ...real, body }], HEAD)).codex).toBe("missing");
   });
 
   it("survives damaged comments", () => {

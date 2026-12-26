@@ -81,9 +81,10 @@ function readMark(body: string, mark: string): Fields | null {
   }
 }
 
-/** Codex writes its state on a line of its own, below a heading. */
+/** Only Codex's own summary comment counts, not text it repeats in a reply. */
+const CODEX_SUMMARY = /^<!-- codex-pull-request-review-summary -->\s*/u;
 const codexState = (body: string) =>
-  body.split(/\r?\n/u).find((line) => line.startsWith(CODEX_MARK)) ?? "";
+  CODEX_SUMMARY.test(body) ? body.replace(CODEX_SUMMARY, "") : "";
 
 const VERDICTS = new Set(["clear", "problems", "running"]);
 
