@@ -23,7 +23,7 @@ const stateOf = (gate: ReturnType<typeof readGate>) =>
   Object.fromEntries(gate.reviews.map(({ name, state }) => [name, state]));
 const codex = (sha: string, unresolved = false, login = "chatgpt-codex-connector") =>
   comment(
-    `<!-- codex-review-state:v1 {"code_review":{"commit_sha":"${sha}","has_unresolved_findings":${unresolved},"status":"completed"}} -->`,
+    `### Codex review\n\n<!-- codex-review-state:v1 {"code_review":{"commit_sha":"${sha}","has_unresolved_findings":${unresolved},"status":"completed"}} -->`,
     login,
   );
 
@@ -105,6 +105,15 @@ describe("a person's decision", () => {
     expect(readGate([say("similar")], HEAD).human).toEqual({ decision: "approve", by: ME });
     expect(readGate([say("once", OLD)], HEAD).human).toBeNull();
     expect(readGate([say("once", HEAD, "stranger")], HEAD).human).toBeNull();
+  });
+
+  it("ignores one that is quoted, pasted or mentioned", () => {
+    const { body } = say("once");
+    const mark = body.split("\n")[0]!;
+    const copies = [`> ${body}`, `See this:\n${body}`, `Log: ${mark}`, `${mark} is the format`];
+    for (const copy of copies) expect(readGate([comment(copy)], HEAD).human).toBeNull();
+    const status = comment(`> ${TOOL_COMMENT}`);
+    expect(readGate([status], HEAD)).toMatchObject({ author: null, decision: null });
   });
 
   it("keeps a hold across new versions until a newer approval", () => {

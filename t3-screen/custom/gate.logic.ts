@@ -69,17 +69,21 @@ type Fields = Readonly<Record<string, unknown>>;
 const isFields = (value: unknown): value is Fields => typeof value === "object" && value !== null;
 const text = (value: unknown) => (typeof value === "string" ? value : null);
 
+/** Counts only as the comment's whole first line, so a quoted or pasted approval approves nothing. */
 function readMark(body: string, mark: string): Fields | null {
-  const start = body.indexOf(mark);
-  const end = start < 0 ? -1 : body.indexOf(" -->", start);
-  if (end < 0) return null;
+  const line = body.split(/\r?\n/u, 1)[0]!.trimEnd();
+  if (!line.startsWith(mark) || !line.endsWith(" -->")) return null;
   try {
-    const value: unknown = JSON.parse(body.slice(start + mark.length, end));
+    const value: unknown = JSON.parse(line.slice(mark.length, -4));
     return isFields(value) ? value : null;
   } catch {
     return null;
   }
 }
+
+/** Codex writes its state on a line of its own, below a heading. */
+const codexState = (body: string) =>
+  body.split(/\r?\n/u).find((line) => line.startsWith(CODEX_MARK)) ?? "";
 
 const VERDICTS = new Set(["clear", "problems", "running"]);
 
@@ -100,7 +104,7 @@ export function readGate(
     const trusted = PEOPLE.has(login.toLowerCase());
     if (trusted) stored = readMark(body, STATE_MARK) ?? stored;
     if (CODEX_BOT.test(login)) {
-      const review = readMark(body, CODEX_MARK)?.code_review;
+      const review = readMark(codexState(body), CODEX_MARK)?.code_review;
       if (isFields(review) && review.commit_sha) codex = review;
     }
     const said = trusted ? readMark(body, HUMAN_MARK) : null;
