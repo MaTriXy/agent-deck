@@ -39,8 +39,8 @@ Present a concise summary of:
 
 Build **1 clean profile** (Profile 0, named after the user) with up to **5–6 AppSense-linked layers** and unmistakable RGB colors (e.g. Cyan, Purple, Amber, Green, Rose/Pink):
 - **Layer 1 (Agent Deck — auto-linked to primary AI app, e.g. T3 Code)**:
-  - Top 2 rows (6 frosted keys): `API` Smart Actions (`t3.agent.1`..`6`) for live per-key RGB status + 1-tap thread jumping.
-  - Row 2 (4 black command keys): Stop/Undo, Send+Next/Steer, Cmd Palette/CheatSheet, New Thread.
+  - Top 2 rows (6 frosted keys): `API` Smart Actions `deck.next`, `deck.done` and `deck.machine.1`..`4`. Position says which machine, color says its state (red needs you, amber working, green finished, dim quiet, dark not connected).
+  - Row 2 (4 black command keys): Stop/Undo, Send+Next/Steer, The pile (`deck.pile`) or Cmd Palette, New Thread.
   - Row 3: `2u Mic` (dual-mode dictation if user uses both text dictation like Handy and raw audio!) + direct 1-tap `KI_LS2` layer cycle.
   - Dial: Effort `−/+` + Click Usage; Joystick Radial: Top 7 mined micro-replies.
 - **Layer 2 (Cockpit & Git)**: Model, Mode, Diff, Worktree, Branch, Settle/Pin, Terminal, Preview, Copy PR#, Files; Dial = Recent Threads; Joystick Radial = Top 7 skills (`/plan`, `/grill-me`, `/boost`, `/learn`, review skill, Commit/PR, Build/Test).
@@ -74,7 +74,7 @@ Ask the user to share a photo (or description) of their physical **Work Louder k
    python3 build_profiles.py --install
    ```
 2. Ask the user to open **Work Louder Input** and make one tiny UI nudge (e.g. brightness `90% → 91%`) to trigger `fs.writebin` sync to the hardware.
-3. Start the live RGB LED bridge + real-time web showcase (`http://127.0.0.1:4190`):
+3. Start the live RGB LED bridge + real-time web showcase (`http://127.0.0.1:4192`):
    ```bash
    node t3_led_bridge.mjs
    ```

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * T3 Code → Work Louder Creator Micro 2 Pro Live RGB LED Bridge + Web Showcase
+ * T3 Code → Work Louder Creator Micro 2 Pro light bridge + live tester
  *
- * 1. Connects to Work Louder Input's official local JSON-RPC WebSocket API
- *    (ws://127.0.0.1:19147/input), watches live T3 Code thread states in
- *    ~/.t3/userdata/statev2.sqlite, and drives per-key RGB status colors on
- *    the 6 frosted Agent Keys (t3.agent.1 .. t3.agent.6).
- * 2. Listens for `keyTriggered` presses on Agent Keys 1..6 and focuses T3 Code
- *    thread 1..6 (Cmd+1..6).
- * 3. Serves a real-time interactive Showcase & Tester web page at
- *    http://127.0.0.1:4190 with live SSE updates.
+ * 1. Lights the six frosted keys of layer 1 through Work Louder Input's local
+ *    API (ws://127.0.0.1:19147/input). Red needs you, amber is working, green
+ *    is finished, dim white is quiet, dark is not connected.
+ * 2. A T3 Code window that runs the matching custom frontend reports the lights
+ *    of every connected machine to POST /deck, and opens threads when a key is
+ *    tapped (it listens to /events). Without one, only this computer's lights
+ *    work, read from ~/.t3/userdata/statev2.sqlite.
+ * 3. Serves the live tester at http://127.0.0.1:4192.
  */
 
 import fs from "node:fs";
@@ -20,32 +20,31 @@ import { execFile } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
+import { DECK_KEYS, LIGHTS, allOff, localDeck, parseReport, pressedKey } from "./deck_state.mjs";
+
 const BASE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const WS_URL = "ws://127.0.0.1:19147/input";
-const DASHBOARD_PORT = 4190;
+const WS_URL = process.env.DECK_INPUT_URL ?? "ws://127.0.0.1:19147/input";
+const DASHBOARD_PORT = Number(process.env.DECK_PORT ?? 4192);
 const DASHBOARD_HTML = path.join(BASE_DIR, "dashboard.html");
 const INPUT_LOG = path.join(os.homedir(), "Library", "Logs", "input", "main.log");
 const APP_NAME = "T3 Code LED Bridge";
-const T3_DB_PATH = path.join(os.homedir(), ".t3", "userdata", "statev2.sqlite");
-const TOKEN_PATH = path.join(BASE_DIR, ".bridge-token.json");
+const T3_DB_PATH =
+  process.env.DECK_T3_DB ?? path.join(os.homedir(), ".t3", "userdata", "statev2.sqlite");
+const TOKEN_PATH = process.env.DECK_TOKEN_PATH ?? path.join(BASE_DIR, ".bridge-token.json");
+const T3_APP = "T3 Code (Nightly)";
+/** Only the T3 desktop window may report lights. A web page in a browser may not. */
+const T3_ORIGINS = new Set(
+  ["t3code://app", process.env.DECK_EXTRA_ORIGIN].filter((origin) => origin !== undefined),
+);
+const MAX_REPORT_BYTES = 4096;
 const POLL_MS = 1000;
-const COMPLETE_WINDOW_MS = 30 * 60 * 1000;
-
-const EFFECT_OFF = 0;
-const EFFECT_SOLID = 1;
-const EFFECT_PULSE = 3;
-
-const STATUS_STYLE = {
-  thinking: { color: 0x3b82f6, brightness: 1.0, effect: EFFECT_PULSE, speed: 0.65 },
-  input:    { color: 0xf59e0b, brightness: 1.0, effect: EFFECT_PULSE, speed: 0.75 },
-  error:    { color: 0xef4444, brightness: 1.0, effect: EFFECT_SOLID, speed: 0.5 },
-  complete: { color: 0x22c55e, brightness: 0.9, effect: EFFECT_SOLID, speed: 0.5 },
-  idle:     { color: 0xe2e8f0, brightness: 0.35, effect: EFFECT_SOLID, speed: 0.5 },
-  off:      { color: 0x000000, brightness: 0.0, effect: EFFECT_OFF, speed: 0.5 },
-};
-
+/** After an unanswered permission request, so the popup doesn't keep coming back. */
+const ASK_AGAIN_MS = 10 * 60 * 1000;
 const sseClients = new Set();
-let latestAgents = Array.from({ length: 6 }, (_, i) => ({ slot: i + 1, title: "", status: "off" }));
+/** Open T3 windows, which hear about key taps and report every machine. */
+const t3Clients = new Set();
+let reported = null;
+let deck = allOff();
 let latestLayerIndex = null;
 
 function log(...args) {
@@ -85,66 +84,37 @@ function readLatestLayerIndex() {
   return latestLayerIndex;
 }
 
-function queryTop6Threads() {
-  if (!fs.existsSync(T3_DB_PATH)) {
-    return Array.from({ length: 6 }, (_, i) => ({ slot: i + 1, title: "", status: "off" }));
-  }
+function readLocalDeck() {
+  if (!fs.existsSync(T3_DB_PATH)) return allOff();
   let db;
   try {
     db = new DatabaseSync(T3_DB_PATH, { readOnly: true });
     const rows = db.prepare(`
       SELECT
-        t.thread_id AS threadId,
-        COALESCE(json_extract(t.payload_json, '$.title'), 'Untitled') AS title,
-        t.updated_at AS updatedAt,
-        (
-          SELECT r.status
-          FROM orchestration_v2_projection_runs r
-          WHERE r.thread_id = t.thread_id
-          ORDER BY r.ordinal DESC
-          LIMIT 1
-        ) AS runStatus,
-        (
-          SELECT r.completed_at
-          FROM orchestration_v2_projection_runs r
-          WHERE r.thread_id = t.thread_id
-          ORDER BY r.ordinal DESC
-          LIMIT 1
-        ) AS completedAt,
+        json_extract(t.payload_json, '$.lastVisitedAt') AS lastVisitedAt,
+        r.status AS runStatus,
+        r.completed_at AS completedAt,
         (
           SELECT COUNT(*)
           FROM orchestration_v2_projection_runtime_requests req
           WHERE req.thread_id = t.thread_id AND req.status = 'pending'
         ) AS pendingRequests
-      FROM orchestration_v2_projection_threads t
+      FROM (
+        SELECT * FROM orchestration_v2_projection_threads
+        WHERE archived_at IS NULL AND deleted_at IS NULL
+        ORDER BY updated_at DESC
+        LIMIT 200
+      ) t
+      LEFT JOIN orchestration_v2_projection_runs r ON r.thread_id = t.thread_id
+        AND r.ordinal = (
+          SELECT MAX(ordinal) FROM orchestration_v2_projection_runs WHERE thread_id = t.thread_id
+        )
       WHERE COALESCE(json_extract(t.payload_json, '$.lineage.relationshipToParent'), '') != 'subagent'
-        AND COALESCE(json_extract(t.payload_json, '$.archivedAt'), '') = ''
-      ORDER BY t.updated_at DESC
-      LIMIT 6
-    `).all();
-
-    const now = Date.now();
-    const out = [];
-    for (let i = 0; i < 6; i++) {
-      const row = rows[i];
-      if (!row) {
-        out.push({ slot: i + 1, title: "", status: "off" });
-        continue;
-      }
-      let status = "idle";
-      if (row.pendingRequests > 0 || row.runStatus === "waiting") {
-        status = "input";
-      } else if (["queued", "preparing", "starting", "running"].includes(row.runStatus)) {
-        status = "thinking";
-      } else if (row.runStatus === "failed") {
-        status = "error";
-      } else if (row.runStatus === "completed") {
-        const ts = Date.parse(row.completedAt || row.updatedAt || "");
-        status = Number.isFinite(ts) && now - ts <= COMPLETE_WINDOW_MS ? "complete" : "idle";
-      }
-      out.push({ slot: i + 1, title: String(row.title).slice(0, 48), status });
-    }
-    return out;
+        AND json_extract(t.payload_json, '$.delegatedFrom') IS NULL
+        AND COALESCE(json_extract(t.payload_json, '$.settledOverride'), '') != 'settled'
+        AND COALESCE(json_extract(t.payload_json, '$.snoozedUntil'), '') < ?
+    `).all(new Date().toISOString());
+    return localDeck(rows);
   } catch (err) {
     log("SQLite read error:", err.message);
     return null;
@@ -153,21 +123,55 @@ function queryTop6Threads() {
   }
 }
 
-function focusT3Thread(slotNumber) {
-  const script = `
-    tell application "T3 Code (Nightly)" to activate
-    delay 0.08
-    tell application "System Events"
-      keystroke "${slotNumber}" using command down
-    end tell
-  `;
-  execFile("osascript", ["-e", script], (err) => {
-    if (err) log(`focusT3Thread(${slotNumber}) error:`, err.message);
-    else log(`Focused T3 Code thread slot #${slotNumber}`);
+/** The T3 window knows every machine, so its report wins while one is open. */
+function refreshDeck() {
+  deck = (t3Clients.size > 0 ? reported : null) ?? readLocalDeck() ?? deck;
+}
+
+const stateMessage = () => ({
+  type: "state",
+  deck,
+  linked: t3Clients.size > 0 && reported !== null,
+  layerIndex: latestLayerIndex,
+});
+
+/** Brings T3 to the front; its window opens the right thread itself. */
+function focusT3() {
+  execFile("open", ["-a", T3_APP], (err) => {
+    if (err) log("Could not open T3 Code:", err.message);
   });
 }
 
-function startDashboardServer() {
+/** Reads a report from the T3 window, or answers why not. */
+function receiveReport(req, res, client) {
+  let body = "";
+  req.setEncoding("utf8");
+  req.on("data", (chunk) => {
+    body += chunk;
+    if (body.length > MAX_REPORT_BYTES) {
+      res.writeHead(413);
+      res.end();
+      req.destroy();
+    }
+  });
+  req.on("end", () => {
+    if (res.writableEnded) return;
+    let next = null;
+    try { next = parseReport(JSON.parse(body)); } catch {}
+    if (next === null) {
+      res.writeHead(400);
+      res.end();
+      return;
+    }
+    reported = next;
+    res.writeHead(204);
+    res.end();
+    void client.syncLeds();
+    client.pollDashboardOnly();
+  });
+}
+
+function startDashboardServer(client) {
   const MIME = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
@@ -179,8 +183,31 @@ function startDashboardServer() {
     ".woff2": "font/woff2",
   };
   const DOCS_DIR = path.join(BASE_DIR, "docs");
+  const hosts = new Set([`127.0.0.1:${DASHBOARD_PORT}`, `localhost:${DASHBOARD_PORT}`]);
   const server = http.createServer((req, res) => {
+    // A web page that points its own name at this computer gets nothing.
+    if (!hosts.has(req.headers.host)) { res.writeHead(403); res.end("Forbidden"); return; }
     const urlPath = (req.url || "/").split("?")[0];
+    const fromT3 = T3_ORIGINS.has(req.headers.origin);
+    if (fromT3) {
+      res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
+      res.setHeader("Vary", "Origin");
+    }
+    if (urlPath === "/deck") {
+      if (!fromT3) { res.writeHead(403); res.end("Forbidden"); return; }
+      if (req.method === "OPTIONS") {
+        res.writeHead(204, {
+          "Access-Control-Allow-Methods": "POST",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Allow-Private-Network": "true",
+        });
+        res.end();
+        return;
+      }
+      if (req.method !== "POST") { res.writeHead(405); res.end(); return; }
+      receiveReport(req, res, client);
+      return;
+    }
     if (urlPath === "/events") {
       res.writeHead(200, {
         "Content-Type": "text/event-stream",
@@ -188,8 +215,13 @@ function startDashboardServer() {
         "Connection": "keep-alive",
       });
       sseClients.add(res);
-      res.write(`data: ${JSON.stringify({ type: "state", agents: latestAgents, layerIndex: latestLayerIndex })}\n\n`);
-      req.on("close", () => sseClients.delete(res));
+      if (fromT3) t3Clients.add(res);
+      res.write(`data: ${JSON.stringify(stateMessage())}\n\n`);
+      req.on("close", () => {
+        sseClients.delete(res);
+        t3Clients.delete(res);
+        if (t3Clients.size === 0) reported = null;
+      });
       return;
     }
     if (urlPath === "/showcase") {
@@ -238,8 +270,9 @@ class BridgeClient {
     this.nextId = 1;
     this.pending = new Map();
     this.deviceId = null;
-    this.lastStates = Array(6).fill(null);
+    this.lastLights = {};
     this.lastSnapshotJson = "";
+    this.syncing = false;
     this.pollTimer = null;
     this.reconnectTimer = null;
   }
@@ -270,17 +303,16 @@ class BridgeClient {
     if (idx !== null && idx >= 0 && idx < 6 && idx !== latestLayerIndex) {
       latestLayerIndex = idx;
       log(`Instant layer update -> Layer ${idx + 1}`);
-      broadcastSSE({ type: "state", agents: latestAgents, layerIndex: latestLayerIndex });
+      broadcastSSE(stateMessage());
     }
   }
 
   pollDashboardOnly() {
-    const agents = queryTop6Threads();
-    if (agents) latestAgents = agents;
-    const snap = JSON.stringify({ agents: latestAgents, layerIndex: latestLayerIndex });
+    refreshDeck();
+    const snap = JSON.stringify(stateMessage());
     if (snap !== this.lastSnapshotJson) {
       this.lastSnapshotJson = snap;
-      broadcastSSE({ type: "state", agents: latestAgents, layerIndex: latestLayerIndex });
+      broadcastSSE(stateMessage());
     }
   }
 
@@ -303,11 +335,12 @@ class BridgeClient {
       try {
         await this.authenticateOrAuthorize();
         await this.refreshDevice();
-        this.lastStates = Array(6).fill(null);
+        this.lastLights = {};
         await this.syncLeds();
         this.pollTimer = setInterval(() => this.syncLeds(), POLL_MS);
       } catch (err) {
         log("Setup error:", err.message);
+        this.retryMs = loadToken() ? 3000 : 60_000;
         ws.close();
       }
     });
@@ -328,7 +361,7 @@ class BridgeClient {
         const devs = msg.params?.devices || [];
         const micro = devs.find((d) => String(d.deviceType).includes("creator_micro")) || devs[0];
         this.deviceId = micro ? micro.id : null;
-        this.lastStates = Array(6).fill(null);
+        this.lastLights = {};
         log("Devices updated -> active deviceId:", this.deviceId);
         if (this.deviceId) {
           this.fetchInitialDeviceInfo();
@@ -341,9 +374,10 @@ class BridgeClient {
       } else if (msg.method === "keyTriggered") {
         const { identifier, action } = msg.params || {};
         broadcastSSE({ type: "keyTriggered", identifier, action });
-        if (action === "press" || action === "click") {
-          const m = /^t3\.agent\.([1-6])$/.exec(identifier || "");
-          if (m) focusT3Thread(Number(m[1]));
+        const key = pressedKey(identifier, action);
+        if (key !== null) {
+          log(`Tapped ${key}`);
+          focusT3();
         }
       }
     });
@@ -352,7 +386,8 @@ class BridgeClient {
       log(`WebSocket closed (${ev.code} ${ev.reason || ""})`);
       for (const { reject } of this.pending.values()) reject(new Error("WebSocket closed"));
       this.pending.clear();
-      this.scheduleReconnect(3000);
+      this.scheduleReconnect(this.retryMs ?? 3000);
+      this.retryMs = undefined;
     });
 
     ws.addEventListener("error", () => {});
@@ -383,7 +418,9 @@ class BridgeClient {
         log("Saved token rejected, requesting fresh authorization:", err.message);
       }
     }
+    if (Date.now() - (this.askedAt ?? 0) < ASK_AGAIN_MS) throw new Error("Not allowed yet");
     log("Requesting authorization in Work Louder Input...");
+    this.askedAt = Date.now();
     const res = await this.rpc("requestAuthorization", { applicationName: APP_NAME });
     if (res?.applicationId && res?.token) {
       saveToken({ applicationId: res.applicationId, token: res.token });
@@ -413,36 +450,42 @@ class BridgeClient {
   }
 
   async syncLeds() {
-    if (!this.deviceId || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
-    const agents = queryTop6Threads();
-    if (!agents) return;
-    latestAgents = agents;
-
-    for (let i = 0; i < 6; i++) {
-      const st = agents[i].status;
-      if (st === this.lastStates[i]) continue;
-      const style = STATUS_STYLE[st] || STATUS_STYLE.off;
-      const identifier = `t3.agent.${i + 1}`;
-      try {
-        await this.rpc("setKeyLighting", {
-          deviceId: this.deviceId,
-          identifier,
-          isRegex: false,
-          color: style.color,
-          brightness: style.brightness,
-          effect: style.effect,
-          speed: style.speed,
-        });
-        this.lastStates[i] = st;
-        log(`LED ${identifier} -> ${st}`);
-      } catch (err) {
-        if (!String(err.message).includes("-32009")) {
-          log(`setKeyLighting(${identifier}) error:`, err.message);
+    if (this.syncing || !this.deviceId || this.ws?.readyState !== WebSocket.OPEN) return;
+    this.syncing = true;
+    try {
+      refreshDeck();
+      for (const key of DECK_KEYS) {
+        const { light } = deck[key];
+        if (this.lastLights[key] === light) continue;
+        const { color, brightness, effect, speed } = LIGHTS[light];
+        try {
+          await this.rpc("setKeyLighting", {
+            deviceId: this.deviceId,
+            identifier: `deck.${key}`,
+            isRegex: false,
+            color,
+            brightness,
+            effect,
+            speed,
+          });
+          this.lastLights[key] = light;
+          log(`Light ${key} -> ${light}`);
+        } catch (err) {
+          // -32009: the installed layout has no such key, so ask again less often.
+          if (String(err.message).startsWith("-32009")) {
+            log(`Key deck.${key} is not on the pad. Install the layout with build_profiles.py.`);
+            this.lastLights[key] = light;
+          } else {
+            log(`Light ${key} failed:`, err.message);
+          }
         }
       }
+    } finally {
+      this.syncing = false;
     }
   }
 }
 
-startDashboardServer();
-new BridgeClient().start();
+const bridge = new BridgeClient();
+startDashboardServer(bridge);
+bridge.start();

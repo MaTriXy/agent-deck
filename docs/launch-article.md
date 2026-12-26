@@ -110,7 +110,7 @@ The first version looked finished. Using it showed me it wasn't.
 
 ![The live tester showing Layer 1, six agent threads with their status, and the joystick replies](./media/live-tester-dashboard.png)
 
-*The tester at `http://127.0.0.1:4190`. Server-sent events keep it in step with the pad.*
+*The tester at `http://127.0.0.1:4192`. Server-sent events keep it in step with the pad.*
 
 **I needed two kinds of voice input.** Sometimes I want clean text in the prompt box. Sometimes I want the agent to get the raw audio, tone and rambling included. The wide mic key now does both, on every layer. One tap starts Handy (`⌘'`) for transcription. A double tap starts T3 Code's own recording (`⌘⇧D`), hands-free. This is the one place where the short double-tap wait is worth it.
 

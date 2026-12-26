@@ -168,13 +168,11 @@
   }
 
   /* Live LED state classes */
-  @keyframes pulseBlue { 0%,100% { box-shadow: 0 0 8px rgba(59,130,246,0.5); } 50% { box-shadow: 0 0 20px rgba(59,130,246,0.95); } }
-  @keyframes pulseAmber { 0%,100% { box-shadow: 0 0 8px rgba(245,158,11,0.5); } 50% { box-shadow: 0 0 20px rgba(245,158,11,0.95); } }
-  .st-thinking { background: rgba(59,130,246,0.28) !important; border-color: #3b82f6 !important; animation: pulseBlue 1.4s infinite; }
-  .st-input    { background: rgba(245,158,11,0.28) !important; border-color: #f59e0b !important; animation: pulseAmber 1.1s infinite; }
-  .st-complete { background: rgba(34,197,94,0.25) !important; border-color: #22c55e !important; }
-  .st-error    { background: rgba(239,68,68,0.28) !important; border-color: #ef4444 !important; }
-  .st-idle     { background: rgba(226,232,240,0.10) !important; border-color: rgba(226,232,240,0.35) !important; }
+  @keyframes pulseRed { 0%,100% { box-shadow: 0 0 8px rgba(255,59,48,0.5); } 50% { box-shadow: 0 0 20px rgba(255,59,48,0.95); } }
+  .st-needs    { background: rgba(255,59,48,0.32) !important; border-color: #ff3b30 !important; animation: pulseRed 1.1s infinite; }
+  .st-working  { background: rgba(255,176,0,0.28) !important; border-color: #ffb000 !important; }
+  .st-done     { background: rgba(31,206,91,0.25) !important; border-color: #1fce5b !important; }
+  .st-quiet    { background: rgba(226,232,240,0.10) !important; border-color: rgba(226,232,240,0.35) !important; }
   .st-off      { background: rgba(15,23,42,0.4) !important; border-color: #1e293b !important; opacity: 0.5; }
 
   .cap-guide {
@@ -321,7 +319,7 @@
 
     <div class="right-col">
       <div class="box">
-        <h2>Live T3 Code Agents (Top 6 Frosted Keys)</h2>
+        <h2>Live lights (the six clear keys)</h2>
         <div class="agents-grid" id="agentsGrid"></div>
       </div>
 
@@ -350,29 +348,29 @@ const LAYERS = [
     dial: { main: "Effort −/+", hint: "Click: ⌘U", cw: "Ctrl+Shift+.", ccw: "Ctrl+Shift+,", click: "Cmd+U" },
     joy: { main: "7× Replies", hint: "Radial" },
     keys: [
-      { pos: "R0C1", cap: "Frosted", main: "Agent 1", hint: "Live LED / ⌘1", api: "t3.agent.1", match: "Meta+1" },
-      { pos: "R0C2", cap: "Frosted", main: "Agent 2", hint: "Live LED / ⌘2", api: "t3.agent.2", match: "Meta+2" },
-      { pos: "R1C0", cap: "Frosted", main: "Agent 3", hint: "Live LED / ⌘3", api: "t3.agent.3", match: "Meta+3" },
-      { pos: "R1C1", cap: "Frosted", main: "Agent 4", hint: "Live LED / ⌘4", api: "t3.agent.4", match: "Meta+4" },
-      { pos: "R1C2", cap: "Frosted", main: "Agent 5", hint: "Live LED / ⌘5", api: "t3.agent.5", match: "Meta+5" },
-      { pos: "R1C3", cap: "Frosted", main: "Agent 6", hint: "Live LED / ⌘6", api: "t3.agent.6", match: "Meta+6" },
+      { pos: "R0C1", cap: "Frosted", main: "Next", hint: "Who needs you", api: "deck.next" },
+      { pos: "R0C2", cap: "Frosted", main: "Done", hint: "Finished, unread", api: "deck.done" },
+      { pos: "R1C0", cap: "Frosted", main: "Machine 1", hint: "This Mac", api: "deck.machine.1" },
+      { pos: "R1C1", cap: "Frosted", main: "Machine 2", hint: "Live light", api: "deck.machine.2" },
+      { pos: "R1C2", cap: "Frosted", main: "Machine 3", hint: "Live light", api: "deck.machine.3" },
+      { pos: "R1C3", cap: "Frosted", main: "Machine 4", hint: "Live light", api: "deck.machine.4" },
       { pos: "R2C0", cap: "no mstk", style: "black", main: "Stop (Esc)", hint: "Hold: Undo ⌘Z", match: "Escape" },
       { pos: "R2C1", cap: "yeet", style: "black", main: "Send+Next", hint: "Hold:Steer 2×:BG", match: "Meta+Enter" },
-      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "Cmd Palette", hint: "Hold: CheatSheet", match: "Meta+k" },
+      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "The pile", hint: "All decisions", api: "deck.pile" },
       { pos: "R2C3", cap: "✎ New", style: "black", main: "New Thread", hint: "Hold:Loc 2×:Scr", match: "Meta+n" },
       { pos: "R3C1", cap: "🎙️ 2u Mic", style: "black span2", main: "Tap: Handy (⌘')", hint: "2×: T3 Audio (⌘⇧D)", match: "Meta+'" },
       { pos: "R3C3", cap: "Frosted", main: "→ Layer 2", hint: "Instant 1-tap", match: "" },
     ],
     radial: [
-      { label: "status?", match: "status?" },
-      { label: "ok, continue", match: "ok, continue" },
+      { label: "status? tldr", match: "status?" },
+      { label: "yes", match: "yes" },
       { label: "/compact", match: "/compact" },
       { label: "PR merged", match: "PR merged" },
       { label: "auth done", match: "auth done" },
-      { label: "LGTM — merge PR", match: "LGTM — please merge" },
+      { label: "ok, continue", match: "ok, continue" },
       { label: "plz tag codex to review", match: "plz tag codex" },
     ],
-    summary: ["Top 2 rows: 6 Live-LED Agents", "Row 2: Stop, Yeet, CmdPal, New", "Dial: Effort −/+ | Click: Usage", "Radial: 7 fast cockpit replies"]
+    summary: ["Top: Next + Done, then 4 machines", "Row 2: Stop, Send+Next, Pile, New", "Dial: Effort −/+ | Click: Usage", "Radial: 7 fast cockpit replies"]
   },
   {
     id: 1, num: 2, name: "Cockpit & Git", color: "#a855f7", app: "1-tap bottom-right from Layer 1",
@@ -493,16 +491,11 @@ const LAYERS = [
 ];
 
 let activeLayerIdx = 0;
-let liveAgents = Array.from({ length: 6 }, (_, i) => ({ slot: i + 1, title: `Thread #${i + 1}`, status: "idle" }));
+const SLOTS = [["next", "Next"], ["done", "Done"], ["machine.1", "This Mac"], ["machine.2", "Machine 2"], ["machine.3", "Machine 3"], ["machine.4", "Machine 4"]];
+let deck = Object.fromEntries(SLOTS.map(([key]) => [key, { light: "off", count: 0 }]));
 
-const DOT_COLOR = {
-  thinking: "#3b82f6",
-  input: "#f59e0b",
-  complete: "#22c55e",
-  error: "#ef4444",
-  idle: "#94a3b8",
-  off: "#334155"
-};
+const DOT_COLOR = { needs: "#ff3b30", working: "#ffb000", done: "#1fce5b", quiet: "#cbd5e1", off: "#334155" };
+const LIGHT_NAME = { needs: "needs you", working: "working", done: "finished", quiet: "quiet", off: "not connected" };
 
 function addLog(ev, detail) {
   const box = document.getElementById("eventLog");
@@ -571,9 +564,8 @@ function renderKeyCell(L, k, addCell) {
   let cls = k.style || "frosted";
   let extraStyle = "";
   if (k.api) {
-    const idx = Number(k.api.split(".").pop()) - 1;
-    const ag = liveAgents[idx];
-    if (ag) cls += ` st-${ag.status}`;
+    const slot = deck[k.api.replace(/^deck\./, "")];
+    if (slot) cls += ` st-${slot.light}`;
   }
   const html = `<span class="phys-tag">${k.pos}</span><div class="cap">${k.cap}</div><div class="main">${k.main}</div><div class="hint">${k.hint}</div>`;
   addCell(html, cls, { pos: k.pos, api: k.api || "", match: k.match || "" });
@@ -582,13 +574,14 @@ function renderKeyCell(L, k, addCell) {
 function renderAgents() {
   const g = document.getElementById("agentsGrid");
   g.innerHTML = "";
-  liveAgents.forEach((a) => {
+  SLOTS.forEach(([key, name]) => {
+    const { light, count } = deck[key];
     const row = document.createElement("div");
     row.className = "agent-row";
     row.innerHTML = `
-      <span class="agent-dot" style="background:${DOT_COLOR[a.status] || "#475569"};box-shadow:0 0 8px ${DOT_COLOR[a.status] || "transparent"}"></span>
-      <span class="agent-title"><b>#${a.slot}</b> ${a.title || "(empty)"}</span>
-      <span class="agent-st">${a.status}</span>
+      <span class="agent-dot" style="background:${DOT_COLOR[light]};box-shadow:0 0 8px ${DOT_COLOR[light]}"></span>
+      <span class="agent-title"><b>${name}</b>${light !== "quiet" && count > 0 ? ` · ${count}` : ""}</span>
+      <span class="agent-st">${LIGHT_NAME[light]}</span>
     `;
     g.appendChild(row);
   });
@@ -681,8 +674,11 @@ function connectSSE() {
     try {
       const msg = JSON.parse(ev.data);
       if (msg.type === "state") {
-        if (Array.isArray(msg.agents)) {
-          liveAgents = msg.agents;
+        if (msg.deck) {
+          deck = msg.deck;
+          document.getElementById("connText").textContent = msg.linked
+            ? "Connected: all machines"
+            : "Connected: this computer only (T3 window not linked)";
           renderPad();
           renderAgents();
         }

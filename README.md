@@ -16,13 +16,21 @@ npx skills add MaTriXy/agent-deck
 
 <p align="center"><a href="https://matrixy.github.io/agent-deck/#video">▶ Watch full 1080p launch film with sound · 41 seconds</a> · <a href="docs/media/agent-deck-launch.mp4">Download MP4</a></p>
 
-## Six keys, six live agents
+## A traffic light for every machine
 
-Each frosted Agent Key tracks one T3 Code thread. **Tap the glowing key to jump straight to that thread.**
+**Where a key sits says which machine it is. Its color says what is going on there.**
 
-| 🔵 Blue | 🟠 Amber | 🟢 Green | 🔴 Red | ⚪ White |
+| Key | Lights up for | One tap |
+| --- | --- | --- |
+| Top left · **Next** | Anyone who needs you, on any machine | Opens whoever has waited longest |
+| Top right · **Done** | Finished work you haven't read | Opens the newest |
+| Row of four · **Machines 1 to 4** | That machine's most urgent thread | Opens it. Tap again for the next one |
+
+| 🔴 Red, pulsing | 🟠 Amber | 🟢 Green | ⚪ Dim white | ⚫ Dark |
 | :---: | :---: | :---: | :---: | :---: |
-| Thinking | Needs Input | Done | Error | Idle |
+| Needs you | Working | Finished, unread | Quiet | Not connected |
+
+**This computer's lights work with any T3 Code.** Lights for other machines, and opening threads with a tap, need a T3 Code [custom frontend](https://t3.codes/docs/custom-frontends) that reports to the bridge: it sends `{ "next": { "light": "needs", "count": 2 }, … }` to `POST http://127.0.0.1:4192/deck` and listens for taps on `/events`. Only the T3 desktop window may do that, and it sends lights and counts, never titles.
 
 <table>
   <tr>
@@ -52,7 +60,7 @@ The bridge drives per-key RGB through Work Louder’s official local **InputKit 
 
 | Layer | What’s under your fingers |
 | --- | --- |
-| 1 · Cyan · **Agent Deck** | Jump between agents, dial effort, send frequent replies |
+| 1 · Cyan · **Agent Deck** | See every machine, jump to who needs you, dial effort, send frequent replies |
 | 2 · Purple · **Cockpit & Git** | Switch models, inspect diffs, manage worktrees |
 | 3 · Amber · **Founder & Apps** | Launch apps, take screenshots, adjust volume |
 | 4 · Emerald · **Rex Terminal** | Split panes, clear the terminal, dial through tabs |
@@ -80,7 +88,7 @@ For the **Creator Micro 2 Pro** on macOS, connect the pad and open Work Louder I
 
 2. **Sync the deck.** Reopen Input and nudge brightness by 1% to write the profile. Follow the [physical Keycap Coach](./keycap-guide.html) to place the caps.
 
-3. **Start the RGB bridge.** Click **Allow** in Input, then open the [local tester](http://127.0.0.1:4190) and tap an Agent Key.
+3. **Start the RGB bridge.** Click **Allow** in Input, then open the [local tester](http://127.0.0.1:4192) and tap a lit key.
 
    ```bash
    node t3_led_bridge.mjs
@@ -92,7 +100,7 @@ For the **Creator Micro 2 Pro** on macOS, connect the pad and open Work Louder I
 | --- | --- |
 | Personalization | [Agent skill](./skills/agent-deck/SKILL.md) · [Local session miner](./skills/agent-deck/scripts/mine_sessions.py) |
 | Hardware | [Profile builder](./build_profiles.py) · [Matrixy JSON](./exports/Matrixy-profile.json) |
-| Live controls | [T3 LED bridge](./t3_led_bridge.mjs) · [Tester](./dashboard.html) |
+| Live controls | [T3 LED bridge](./t3_led_bridge.mjs) · [Light rules](./deck_state.mjs) · [Tester](./dashboard.html) |
 | Visual guides | [Keycap Coach](./keycap-guide.html) · [Layer cheat sheet](./cheat-sheet.html) · [Showcase](./docs/index.html) |
 
 ---

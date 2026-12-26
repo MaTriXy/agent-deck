@@ -3,7 +3,7 @@
 Declarative Single-Profile Generator & Installer for Work Louder Creator Micro 2 Pro.
 
 Builds ONE clean profile ("Matrixy", Profile 0) with 5 color-coded AppSense layers:
-  Layer 1 (Cyan)   : Agent Deck     -> auto-linked to T3 Code (Nightly) [6 Live-LED Agent Keys]
+  Layer 1 (Cyan)   : Agent Deck     -> auto-linked to T3 Code (Nightly) [2 inbox + 4 machine lights]
   Layer 2 (Purple) : Cockpit & Git  -> manual 1-tap from Layer 1
   Layer 3 (Amber)  : Founder & Apps -> manual 2x-tap (T3, Rex, Chrome, Slack, WhatsApp, Telegram, Xcode, Raycast)
   Layer 4 (Green)  : Rex Terminal   -> auto-linked to Rex
@@ -274,16 +274,18 @@ def build_matrixy():
     ma_l1_sw = b.multiaction("Layer: L2 / 2x L3", tap="KI_LS2", double_tap="KI_LS3")
     ma_l2_sw = b.multiaction("Layer: L1 / 2x L3", tap="KI_LS1", double_tap="KI_LS3")
 
-    # --- 6 Live-LED Agent Keys (driven by t3_led_bridge.mjs) ---
-    agent_1 = b.smart_api("Agent 1 (Live LED)", "t3.agent.1")
-    agent_2 = b.smart_api("Agent 2 (Live LED)", "t3.agent.2")
-    agent_3 = b.smart_api("Agent 3 (Live LED)", "t3.agent.3")
-    agent_4 = b.smart_api("Agent 4 (Live LED)", "t3.agent.4")
-    agent_5 = b.smart_api("Agent 5 (Live LED)", "t3.agent.5")
-    agent_6 = b.smart_api("Agent 6 (Live LED)", "t3.agent.6")
+    # --- Live machine keys (lit and answered by t3_led_bridge.mjs) ---
+    deck_next = b.smart_api("Next: who needs me (Live)", "deck.next")
+    deck_done = b.smart_api("Done: finished, unread (Live)", "deck.done")
+    machine_1 = b.smart_api("Machine 1: this Mac (Live)", "deck.machine.1")
+    machine_2 = b.smart_api("Machine 2 (Live)", "deck.machine.2")
+    machine_3 = b.smart_api("Machine 3 (Live)", "deck.machine.3")
+    machine_4 = b.smart_api("Machine 4 (Live)", "deck.machine.4")
+    deck_pile = b.smart_api("The pile", "deck.pile")
 
     # --- Layer 1 Radial: Fast Cockpit Replies ---
-    r1_status = b.smart_text("status?", "status?")
+    r1_status = b.smart_text("status?", "status? tldr plz")
+    r1_yes = b.smart_text("yes", "yes")
     r1_continue = b.smart_text("ok, continue", "ok, continue")
     r1_compact = b.smart_text("/compact", "/compact")
     r1_pr_merged = b.smart_text("PR merged", "PR merged")
@@ -335,15 +337,15 @@ def build_matrixy():
         b.layer(
             0, "Agent Deck", "#00D4FF",
             grid=[
-                [agent_1, agent_2],
-                [agent_3, agent_4, agent_5, agent_6],
-                [ma_nomstk, ma_yeet, ma_grid, ma_compose],
+                [deck_next, deck_done],
+                [machine_1, machine_2, machine_3, machine_4],
+                [ma_nomstk, ma_yeet, deck_pile, ma_compose],
                 ["KC_NONE", ma_mic, "KI_LS2"],
             ],
             encoder=[effort_up, effort_down, usage_open],
             joystick=radial_sectors([
-                r1_status, r1_continue, r1_compact, r1_pr_merged,
-                r1_auth_done, r1_lgtm_merge, r1_codex_rev,
+                r1_status, r1_yes, r1_compact, r1_pr_merged,
+                r1_auth_done, r1_continue, r1_codex_rev,
             ]),
             linked_app_id=1,
         ),

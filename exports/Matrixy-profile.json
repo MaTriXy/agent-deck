@@ -18,37 +18,37 @@
                 "a2": 0.3125
               },
               {
-                "k": "SA_7",
+                "k": "SA_8",
                 "a1": 0.3125,
                 "a2": 0.4375
               },
               {
-                "k": "SA_8",
+                "k": "SA_9",
                 "a1": 0.4375,
                 "a2": 0.5625
               },
               {
-                "k": "SA_9",
+                "k": "SA_11",
                 "a1": 0.5625,
                 "a2": 0.6875
               },
               {
-                "k": "SA_10",
+                "k": "SA_12",
                 "a1": 0.6875,
                 "a2": 0.8125
               },
               {
-                "k": "SA_11",
+                "k": "SA_13",
                 "a1": 0.8125,
                 "a2": 0.9375
               },
               {
-                "k": "SA_12",
+                "k": "SA_10",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_13",
+                "k": "SA_15",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -101,7 +101,7 @@
                 "actionType": 1
               },
               {
-                "keycode": "KM_5",
+                "keycode": "SA_7",
                 "delay": 0,
                 "actionType": 1
               },
@@ -181,37 +181,37 @@
                 "a2": 0.3125
               },
               {
-                "k": "SA_14",
+                "k": "SA_16",
                 "a1": 0.3125,
                 "a2": 0.4375
               },
               {
-                "k": "SA_15",
+                "k": "SA_17",
                 "a1": 0.4375,
                 "a2": 0.5625
               },
               {
-                "k": "SA_16",
+                "k": "SA_18",
                 "a1": 0.5625,
                 "a2": 0.6875
               },
               {
-                "k": "SA_17",
+                "k": "SA_19",
                 "a1": 0.6875,
                 "a2": 0.8125
               },
               {
-                "k": "SA_18",
+                "k": "SA_20",
                 "a1": 0.8125,
                 "a2": 0.9375
               },
               {
-                "k": "SA_19",
+                "k": "SA_21",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_20",
+                "k": "SA_22",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -344,37 +344,37 @@
                 "a2": 0.3125
               },
               {
-                "k": "SA_7",
+                "k": "SA_8",
                 "a1": 0.3125,
                 "a2": 0.4375
               },
               {
-                "k": "SA_8",
+                "k": "SA_10",
                 "a1": 0.4375,
                 "a2": 0.5625
               },
               {
-                "k": "SA_9",
+                "k": "SA_11",
                 "a1": 0.5625,
                 "a2": 0.6875
               },
               {
-                "k": "SA_10",
+                "k": "SA_12",
                 "a1": 0.6875,
                 "a2": 0.8125
               },
               {
-                "k": "SA_11",
+                "k": "SA_13",
                 "a1": 0.8125,
                 "a2": 0.9375
               },
               {
-                "k": "SA_12",
+                "k": "SA_14",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_13",
+                "k": "SA_15",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -383,19 +383,29 @@
           "base": [
             [
               {
-                "keycode": "SA_21",
+                "keycode": "SA_23",
                 "delay": 0,
                 "actionType": 1
               },
               {
-                "keycode": "SA_22",
+                "keycode": "SA_24",
                 "delay": 0,
                 "actionType": 1
               }
             ],
             [
               {
-                "keycode": "SA_23",
+                "keycode": "SA_25",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_29",
+                "delay": 0,
+                "actionType": 1
+              },
+              {
+                "keycode": "SA_30",
                 "delay": 0,
                 "actionType": 1
               },
@@ -403,26 +413,16 @@
                 "keycode": "SA_27",
                 "delay": 0,
                 "actionType": 1
-              },
-              {
-                "keycode": "SA_28",
-                "delay": 0,
-                "actionType": 1
-              },
-              {
-                "keycode": "SA_25",
-                "delay": 0,
-                "actionType": 1
               }
             ],
             [
               {
-                "keycode": "SA_24",
+                "keycode": "SA_26",
                 "delay": 0,
                 "actionType": 1
               },
               {
-                "keycode": "SA_26",
+                "keycode": "SA_28",
                 "delay": 0,
                 "actionType": 1
               },
@@ -507,37 +507,37 @@
                 "a2": 0.3125
               },
               {
-                "k": "SA_29",
+                "k": "SA_31",
                 "a1": 0.3125,
                 "a2": 0.4375
               },
               {
-                "k": "SA_30",
+                "k": "SA_32",
                 "a1": 0.4375,
                 "a2": 0.5625
               },
               {
-                "k": "SA_31",
+                "k": "SA_33",
                 "a1": 0.5625,
                 "a2": 0.6875
               },
               {
-                "k": "SA_32",
+                "k": "SA_34",
                 "a1": 0.6875,
                 "a2": 0.8125
               },
               {
-                "k": "SA_33",
+                "k": "SA_35",
                 "a1": 0.8125,
                 "a2": 0.9375
               },
               {
-                "k": "SA_34",
+                "k": "SA_36",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_35",
+                "k": "SA_37",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -670,37 +670,37 @@
                 "a2": 0.3125
               },
               {
-                "k": "SA_36",
+                "k": "SA_38",
                 "a1": 0.3125,
                 "a2": 0.4375
               },
               {
-                "k": "SA_37",
+                "k": "SA_39",
                 "a1": 0.4375,
                 "a2": 0.5625
               },
               {
-                "k": "SA_38",
+                "k": "SA_40",
                 "a1": 0.5625,
                 "a2": 0.6875
               },
               {
-                "k": "SA_39",
+                "k": "SA_41",
                 "a1": 0.6875,
                 "a2": 0.8125
               },
               {
-                "k": "SA_40",
+                "k": "SA_42",
                 "a1": 0.8125,
                 "a2": 0.9375
               },
               {
-                "k": "SA_41",
+                "k": "SA_43",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_42",
+                "k": "SA_44",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -2421,7 +2421,7 @@
       "color": null,
       "icon": null,
       "tap": {
-        "keycode": "SA_21",
+        "keycode": "SA_23",
         "delay": 0,
         "actionType": 1
       },
@@ -2446,76 +2446,96 @@
   "smartActions": [
     {
       "id": 1,
-      "name": "Agent 1 (Live LED)",
+      "name": "Next: who needs me (Live)",
       "color": null,
       "icon": null,
       "type": "API",
       "payload": {
-        "id": "t3.agent.1"
+        "id": "deck.next"
       }
     },
     {
       "id": 2,
-      "name": "Agent 2 (Live LED)",
+      "name": "Done: finished, unread (Live)",
       "color": null,
       "icon": null,
       "type": "API",
       "payload": {
-        "id": "t3.agent.2"
+        "id": "deck.done"
       }
     },
     {
       "id": 3,
-      "name": "Agent 3 (Live LED)",
+      "name": "Machine 1: this Mac (Live)",
       "color": null,
       "icon": null,
       "type": "API",
       "payload": {
-        "id": "t3.agent.3"
+        "id": "deck.machine.1"
       }
     },
     {
       "id": 4,
-      "name": "Agent 4 (Live LED)",
+      "name": "Machine 2 (Live)",
       "color": null,
       "icon": null,
       "type": "API",
       "payload": {
-        "id": "t3.agent.4"
+        "id": "deck.machine.2"
       }
     },
     {
       "id": 5,
-      "name": "Agent 5 (Live LED)",
+      "name": "Machine 3 (Live)",
       "color": null,
       "icon": null,
       "type": "API",
       "payload": {
-        "id": "t3.agent.5"
+        "id": "deck.machine.3"
       }
     },
     {
       "id": 6,
-      "name": "Agent 6 (Live LED)",
+      "name": "Machine 4 (Live)",
       "color": null,
       "icon": null,
       "type": "API",
       "payload": {
-        "id": "t3.agent.6"
+        "id": "deck.machine.4"
       }
     },
     {
       "id": 7,
+      "name": "The pile",
+      "color": null,
+      "icon": null,
+      "type": "API",
+      "payload": {
+        "id": "deck.pile"
+      }
+    },
+    {
+      "id": 8,
       "name": "status?",
       "color": null,
       "icon": null,
       "type": "TEXT_STEP",
       "payload": {
-        "text": "status?"
+        "text": "status? tldr plz"
       }
     },
     {
-      "id": 8,
+      "id": 9,
+      "name": "yes",
+      "color": null,
+      "icon": null,
+      "type": "TEXT_STEP",
+      "payload": {
+        "text": "yes"
+      }
+    },
+    {
+      "id": 10,
       "name": "ok, continue",
       "color": null,
       "icon": null,
@@ -2525,7 +2545,7 @@
       }
     },
     {
-      "id": 9,
+      "id": 11,
       "name": "/compact",
       "color": null,
       "icon": null,
@@ -2535,7 +2555,7 @@
       }
     },
     {
-      "id": 10,
+      "id": 12,
       "name": "PR merged",
       "color": null,
       "icon": null,
@@ -2545,7 +2565,7 @@
       }
     },
     {
-      "id": 11,
+      "id": 13,
       "name": "auth done",
       "color": null,
       "icon": null,
@@ -2555,7 +2575,7 @@
       }
     },
     {
-      "id": 12,
+      "id": 14,
       "name": "LGTM \u2014 merge PR",
       "color": null,
       "icon": null,
@@ -2565,7 +2585,7 @@
       }
     },
     {
-      "id": 13,
+      "id": 15,
       "name": "Tag Codex Review",
       "color": null,
       "icon": null,
@@ -2575,7 +2595,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 16,
       "name": "/plan",
       "color": null,
       "icon": null,
@@ -2585,7 +2605,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 17,
       "name": "/grill-me",
       "color": null,
       "icon": null,
@@ -2595,7 +2615,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 18,
       "name": "/boost",
       "color": null,
       "icon": null,
@@ -2605,7 +2625,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 19,
       "name": "/learn",
       "color": null,
       "icon": null,
@@ -2615,7 +2635,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 20,
       "name": "Review Agent Skill",
       "color": null,
       "icon": null,
@@ -2625,7 +2645,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 21,
       "name": "Commit, Push & PR",
       "color": null,
       "icon": null,
@@ -2635,7 +2655,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 22,
       "name": "Build, Test & Fix",
       "color": null,
       "icon": null,
@@ -2645,7 +2665,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 23,
       "name": "Focus T3 Code",
       "color": null,
       "icon": null,
@@ -2656,7 +2676,7 @@
       }
     },
     {
-      "id": 22,
+      "id": 24,
       "name": "Focus Rex",
       "color": null,
       "icon": null,
@@ -2667,7 +2687,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 25,
       "name": "Focus Chrome",
       "color": null,
       "icon": null,
@@ -2678,7 +2698,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 26,
       "name": "Focus Slack",
       "color": null,
       "icon": null,
@@ -2689,7 +2709,7 @@
       }
     },
     {
-      "id": 25,
+      "id": 27,
       "name": "Focus Xcode",
       "color": null,
       "icon": null,
@@ -2700,7 +2720,7 @@
       }
     },
     {
-      "id": 26,
+      "id": 28,
       "name": "Focus Raycast",
       "color": null,
       "icon": null,
@@ -2711,7 +2731,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 29,
       "name": "Focus WhatsApp",
       "color": null,
       "icon": null,
@@ -2722,7 +2742,7 @@
       }
     },
     {
-      "id": 28,
+      "id": 30,
       "name": "Focus Telegram",
       "color": null,
       "icon": null,
@@ -2733,7 +2753,7 @@
       }
     },
     {
-      "id": 29,
+      "id": 31,
       "name": "git status",
       "color": null,
       "icon": null,
@@ -2743,7 +2763,7 @@
       }
     },
     {
-      "id": 30,
+      "id": 32,
       "name": "git diff --stat",
       "color": null,
       "icon": null,
@@ -2753,7 +2773,7 @@
       }
     },
     {
-      "id": 31,
+      "id": 33,
       "name": "git push",
       "color": null,
       "icon": null,
@@ -2763,7 +2783,7 @@
       }
     },
     {
-      "id": 32,
+      "id": 34,
       "name": "rex ls",
       "color": null,
       "icon": null,
@@ -2773,7 +2793,7 @@
       }
     },
     {
-      "id": 33,
+      "id": 35,
       "name": "/clear",
       "color": null,
       "icon": null,
@@ -2783,7 +2803,7 @@
       }
     },
     {
-      "id": 34,
+      "id": 36,
       "name": "/compact",
       "color": null,
       "icon": null,
@@ -2793,7 +2813,7 @@
       }
     },
     {
-      "id": 35,
+      "id": 37,
       "name": "/usage",
       "color": null,
       "icon": null,
@@ -2803,7 +2823,7 @@
       }
     },
     {
-      "id": 36,
+      "id": 38,
       "name": "LGTM",
       "color": null,
       "icon": null,
@@ -2813,7 +2833,7 @@
       }
     },
     {
-      "id": 37,
+      "id": 39,
       "name": "PR merged",
       "color": null,
       "icon": null,
@@ -2823,7 +2843,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 40,
       "name": "@codex review",
       "color": null,
       "icon": null,
@@ -2833,7 +2853,7 @@
       }
     },
     {
-      "id": 39,
+      "id": 41,
       "name": "Address comments",
       "color": null,
       "icon": null,
@@ -2843,7 +2863,7 @@
       }
     },
     {
-      "id": 40,
+      "id": 42,
       "name": "Rebase main",
       "color": null,
       "icon": null,
@@ -2853,7 +2873,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 43,
       "name": "Check CI",
       "color": null,
       "icon": null,
@@ -2863,7 +2883,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 44,
       "name": "Ready to merge",
       "color": null,
       "icon": null,
@@ -2993,7 +3013,9 @@
         39,
         40,
         41,
-        42
+        42,
+        43,
+        44
       ]
     }
   ]
