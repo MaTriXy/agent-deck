@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Matrixy — Live Creator Micro 2 Pro Showcase & Tester</title>
+<title>Agent Deck tester</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -291,7 +291,7 @@
 <body>
   <div class="topbar">
     <div class="title">
-      <h1>Matrixy — Creator Micro 2 Pro Live Showcase &amp; Tester</h1>
+      <h1>Agent Deck tester</h1>
       <p>Press keys on your physical keyboard or flick the joystick to test every layer, macro, and live T3 Agent LED in real time.</p>
     </div>
     <div class="status-pill">
@@ -310,10 +310,7 @@
       </div>
       <div class="pad" id="pad"></div>
       <div class="cap-guide">
-        <b>Physical Keycap Guide (Updated Layout):</b><br/>
-        • <b>Top 2 rows (6 keys)</b>: Put your <b>6 Frosted RGB caps</b> here (aligned same direction) — they glow live per T3 Agent.<br/>
-        • <b>Row 2 (4 keys)</b>: Put your <b>4 Black caps</b>: <b>no mstk</b> | <b>yeet</b> | <b>❖ Grid</b> | <b>✎ Compose</b>.<br/>
-        • <b>Row 3</b>: <b>2u 🎙️ Mic</b> (middle) + <b>1 Frosted cap</b> (bottom-right = Layer Switch).
+        <b>Which cap goes where:</b> each key above shows its cap in small letters. Change them under "caps" in layout.json.
       </div>
     </div>
 
@@ -337,158 +334,13 @@
   </div>
 
   <div class="all-layers-section">
-    <h2>All 5 Layers at a Glance (Click any card to inspect)</h2>
+    <h2>All layers (Click any card to inspect)</h2>
     <div class="mini-grid" id="miniGrid"></div>
   </div>
 
+<script src="/layers.js"></script>
 <script>
-const LAYERS = [
-  {
-    id: 0, num: 1, name: "Agent Deck", color: "#00d4ff", app: "Auto-linked: T3 Code (Nightly)",
-    dial: { main: "Effort −/+", hint: "Click: ⌘U", cw: "Ctrl+Shift+.", ccw: "Ctrl+Shift+,", click: "Cmd+U" },
-    joy: { main: "7× Replies", hint: "Radial" },
-    keys: [
-      { pos: "R0C1", cap: "Frosted", main: "Next", hint: "Who needs you", api: "deck.next" },
-      { pos: "R0C2", cap: "Frosted", main: "Done", hint: "Finished, unread", api: "deck.done" },
-      { pos: "R1C0", cap: "Frosted", main: "Machine 1", hint: "This Mac", api: "deck.machine.1" },
-      { pos: "R1C1", cap: "Frosted", main: "Machine 2", hint: "Live light", api: "deck.machine.2" },
-      { pos: "R1C2", cap: "Frosted", main: "Machine 3", hint: "Live light", api: "deck.machine.3" },
-      { pos: "R1C3", cap: "Frosted", main: "Machine 4", hint: "Live light", api: "deck.machine.4" },
-      { pos: "R2C0", cap: "no mstk", style: "black", main: "Stop (Esc)", hint: "Hold: Undo ⌘Z", match: "Escape" },
-      { pos: "R2C1", cap: "yeet", style: "black", main: "Send+Next", hint: "Hold:Steer 2×:BG", match: "Meta+Enter" },
-      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "The pile", hint: "All decisions", api: "deck.pile" },
-      { pos: "R2C3", cap: "✎ New", style: "black", main: "New Thread", hint: "Hold:Loc 2×:Scr", match: "Meta+n" },
-      { pos: "R3C1", cap: "🎙️ 2u Mic", style: "black span2", main: "Tap: Handy (⌘')", hint: "2×: T3 Audio (⌘⇧D)", match: "Meta+'" },
-      { pos: "R3C3", cap: "Frosted", main: "→ Layer 2", hint: "Instant 1-tap", match: "" },
-    ],
-    radial: [
-      { label: "status? tldr", match: "status?" },
-      { label: "yes", match: "yes" },
-      { label: "/compact", match: "/compact" },
-      { label: "PR merged", match: "PR merged" },
-      { label: "auth done", match: "auth done" },
-      { label: "ok, continue", match: "ok, continue" },
-      { label: "plz tag codex to review", match: "plz tag codex" },
-    ],
-    summary: ["Top: Next + Done, then 4 machines", "Row 2: Stop, Send+Next, Pile, New", "Dial: Effort −/+ | Click: Usage", "Radial: 7 fast cockpit replies"]
-  },
-  {
-    id: 1, num: 2, name: "Cockpit & Git", color: "#a855f7", app: "1-tap bottom-right from Layer 1",
-    dial: { main: "Threads", hint: "Click: Settle", cw: "Ctrl+Tab", ccw: "Ctrl+Shift+Tab", click: "Cmd+Shift+S" },
-    joy: { main: "7× Skills", hint: "Radial" },
-    keys: [
-      { pos: "R0C1", cap: "Model", main: "Model Picker", hint: "⌘⇧M", match: "Meta+Shift+m" },
-      { pos: "R0C2", cap: "Mode", main: "Plan / Auto", hint: "⌘⇧A", match: "Meta+Shift+a" },
-      { pos: "R1C0", cap: "Code", main: "Diff Toggle", hint: "⌘D", match: "Meta+d" },
-      { pos: "R1C1", cap: "Git", main: "Worktree", hint: "⌘⇧X", match: "Meta+Shift+x" },
-      { pos: "R1C2", cap: "Git", main: "Branch", hint: "⌘⇧G", match: "Meta+Shift+g" },
-      { pos: "R1C3", cap: "Thread", main: "Settle", hint: "Hold: Pin ⌘⇧P", match: "Meta+Shift+s" },
-      { pos: "R2C0", cap: "no mstk", style: "black", main: "Terminal", hint: "⌘J", match: "Meta+j" },
-      { pos: "R2C1", cap: "yeet", style: "black", main: "Preview", hint: "⌘⇧J", match: "Meta+Shift+j" },
-      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "Copy PR #", hint: "Hold: Ref ⌘⇧C", match: "Meta+Shift+k" },
-      { pos: "R2C3", cap: "✎ New", style: "black", main: "File Picker", hint: "Hold: Stash ⌘S", match: "Meta+p" },
-      { pos: "R3C1", cap: "🎙️ 2u Mic", style: "black span2", main: "Tap: Handy (⌘')", hint: "2×: T3 Audio (⌘⇧D)", match: "Meta+'" },
-      { pos: "R3C3", cap: "Frosted", main: "→ Layer 3", hint: "Instant 1-tap", match: "" },
-    ],
-    radial: [
-      { label: "/plan", match: "/plan" },
-      { label: "/grill-me", match: "/grill-me" },
-      { label: "/boost", match: "/boost" },
-      { label: "/learn", match: "/learn" },
-      { label: "review-agent skill", match: "review-agent" },
-      { label: "Commit, push & PR", match: "Commit these changes" },
-      { label: "Build, test & fix", match: "Run the build" },
-    ],
-    summary: ["Model, Mode, Diff, Worktree, Branch", "Terminal, Preview, Copy PR#, Files", "Dial: Recent Threads | Click: Settle", "Radial: /plan, /grill-me, /boost, /learn"]
-  },
-  {
-    id: 2, num: 3, name: "Founder & Apps", color: "#f59e0b", app: "Double-tap bottom-right from L1/L2",
-    dial: { main: "Vol −/+", hint: "Click: Play" },
-    joy: { main: "7× Replies", hint: "Radial" },
-    keys: [
-      { pos: "R0C1", cap: "App", main: "T3 Code", hint: "Focus" },
-      { pos: "R0C2", cap: "App", main: "Rex", hint: "Focus" },
-      { pos: "R1C0", cap: "App", main: "Chrome", hint: "Focus" },
-      { pos: "R1C1", cap: "App", main: "WhatsApp", hint: "Focus" },
-      { pos: "R1C2", cap: "App", main: "Telegram", hint: "Focus" },
-      { pos: "R1C3", cap: "App", main: "Xcode", hint: "Focus" },
-      { pos: "R2C0", cap: "no mstk", style: "black", main: "Slack", hint: "Focus" },
-      { pos: "R2C1", cap: "yeet", style: "black", main: "Raycast", hint: "Focus" },
-      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "CheatSheet", hint: "Toggle" },
-      { pos: "R2C3", cap: "✎ New", style: "black", main: "Screenshot", hint: "⌘⌃⇧4" },
-      { pos: "R3C1", cap: "🎙️ 2u Mic", style: "black span2", main: "Tap: Handy (⌘')", hint: "2×: T3 Audio (⌘⇧D)" },
-      { pos: "R3C3", cap: "Frosted", main: "→ Layer 4", hint: "Instant 1-tap" },
-    ],
-    radial: [
-      { label: "status?", match: "status?" },
-      { label: "ok, continue", match: "ok, continue" },
-      { label: "/compact", match: "/compact" },
-      { label: "PR merged", match: "PR merged" },
-      { label: "auth done", match: "auth done" },
-      { label: "LGTM — merge PR", match: "LGTM — please merge" },
-      { label: "plz tag codex to review", match: "plz tag codex" },
-    ],
-    summary: ["Instant focus: T3, Rex, Chrome, Slack", "WhatsApp, Telegram, Xcode, Raycast", "Screenshot to clipboard + CheatSheet", "Dial: Volume −/+ | Click: Play/Pause"]
-  },
-  {
-    id: 3, num: 4, name: "Rex Terminal", color: "#10b981", app: "Auto-linked: Rex",
-    dial: { main: "Tabs −/+", hint: "Click: ⌘T" },
-    joy: { main: "7× CLI", hint: "Radial" },
-    keys: [
-      { pos: "R0C1", cap: "Rex", main: "Split →", hint: "⌘D", match: "Meta+d" },
-      { pos: "R0C2", cap: "Rex", main: "Split ↓", hint: "⌘⇧D", match: "Meta+Shift+d" },
-      { pos: "R1C0", cap: "Edit", main: "Copy", hint: "⌘C", match: "Meta+c" },
-      { pos: "R1C1", cap: "Edit", main: "Paste", hint: "⌘V", match: "Meta+v" },
-      { pos: "R1C2", cap: "Rex", main: "Zoom Pane", hint: "⌘⇧↵", match: "Meta+Shift+Enter" },
-      { pos: "R1C3", cap: "Pane", main: "Close Pane", hint: "⌘W", match: "Meta+w" },
-      { pos: "R2C0", cap: "no mstk", style: "black", main: "Ctrl+C", hint: "Interrupt", match: "Control+c" },
-      { pos: "R2C1", cap: "yeet", style: "black", main: "Enter", hint: "Execute", match: "Enter" },
-      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "Clear", hint: "⌘K", match: "Meta+k" },
-      { pos: "R2C3", cap: "✎ New", style: "black", main: "New Tab", hint: "⌘T", match: "Meta+t" },
-      { pos: "R3C1", cap: "🎙️ 2u Mic", style: "black span2", main: "Tap: Handy (⌘')", hint: "2×: T3 Audio (⌘⇧D)" },
-      { pos: "R3C3", cap: "Frosted", main: "→ Layer 5", hint: "Instant 1-tap" },
-    ],
-    radial: [
-      { label: "git status", match: "git status" },
-      { label: "git diff --stat", match: "git diff" },
-      { label: "git push", match: "git push" },
-      { label: "rex ls", match: "rex ls" },
-      { label: "/clear", match: "/clear" },
-      { label: "/compact", match: "/compact" },
-      { label: "/usage", match: "/usage" },
-    ],
-    summary: ["Rex splits (→ / ↓) & Zoom Pane", "Ctrl+C, Clear, New/Close Tab", "Dial: Tab Prev/Next | Click: New Tab", "Radial: git status/diff/push, rex ls"]
-  },
-  {
-    id: 4, num: 5, name: "Browser PR", color: "#f43f5e", app: "Auto-linked: Google Chrome",
-    dial: { main: "Tabs −/+", hint: "Click: ⌘R" },
-    joy: { main: "7× PR", hint: "Radial" },
-    keys: [
-      { pos: "R0C1", cap: "Nav", main: "Back", hint: "⌘[", match: "Meta+[" },
-      { pos: "R0C2", cap: "Nav", main: "Forward", hint: "⌘]", match: "Meta+]" },
-      { pos: "R1C0", cap: "Bar", main: "Focus URL", hint: "⌘L", match: "Meta+l" },
-      { pos: "R1C1", cap: "Edit", main: "Copy", hint: "⌘C", match: "Meta+c" },
-      { pos: "R1C2", cap: "Tab", main: "Reopen Tab", hint: "⌘⇧T", match: "Meta+Shift+t" },
-      { pos: "R1C3", cap: "Dev", main: "DevTools", hint: "⌘⌥I", match: "Meta+Alt+i" },
-      { pos: "R2C0", cap: "no mstk", style: "black", main: "Close Tab", hint: "⌘W", match: "Meta+w" },
-      { pos: "R2C1", cap: "yeet", style: "black", main: "Reload", hint: "⌘R", match: "Meta+r" },
-      { pos: "R2C2", cap: "❖ Grid", style: "black", main: "Find", hint: "⌘F", match: "Meta+f" },
-      { pos: "R2C3", cap: "✎ New", style: "black", main: "New Tab", hint: "⌘T", match: "Meta+t" },
-      { pos: "R3C1", cap: "🎙️ 2u Mic", style: "black span2", main: "Tap: Handy (⌘')", hint: "2×: T3 Audio (⌘⇧D)" },
-      { pos: "R3C3", cap: "Frosted", main: "→ Layer 1", hint: "Instant 1-tap" },
-    ],
-    radial: [
-      { label: "LGTM — approved!", match: "LGTM" },
-      { label: "PR merged", match: "PR merged" },
-      { label: "@codex review", match: "@codex review" },
-      { label: "Address comments", match: "address the review" },
-      { label: "Rebase main", match: "rebase on latest" },
-      { label: "Check CI logs", match: "CI failed" },
-      { label: "Ready to merge", match: "ready to merge" },
-    ],
-    summary: ["Back/Fwd, URL, DevTools, Find", "Close/Reload/Reopen/New Tab", "Dial: Tab Prev/Next | Click: Reload", "Radial: LGTM, PR merged, @codex"]
-  }
-];
+const LAYERS = window.DECK_LAYERS;
 
 let activeLayerIdx = 0;
 const SLOTS = [["next", "Next"], ["done", "Done"], ["machine.1", "This Mac"], ["machine.2", "Machine 2"], ["machine.3", "Machine 3"], ["machine.4", "Machine 4"]];
@@ -529,7 +381,7 @@ function renderTabs() {
 function renderPad() {
   const L = LAYERS[activeLayerIdx];
   document.getElementById("boardLayerName").textContent = `Layer ${L.num} — ${L.name}`;
-  document.getElementById("boardLayerApp").textContent = L.app;
+  document.getElementById("boardLayerApp").textContent = L.app ? `Opens with ${L.app}` : "Switch with the bottom-right key";
   const pad = document.getElementById("pad");
   pad.style.borderColor = L.color;
   pad.style.boxShadow = `0 0 28px ${L.color}28`;
@@ -546,9 +398,9 @@ function renderPad() {
   };
 
   // Row 0: Dial, K0, K1, Joy
-  addCell(`<div class="main">${L.dial.main}</div><div class="hint">${L.dial.hint}</div>`, "dial", { pos: "DIAL" });
+  addCell(`<div class="main">${L.dial[0]}</div><div class="hint">${L.dial[1]}</div>`, "dial", { pos: "DIAL" });
   [0, 1].forEach(i => renderKeyCell(L, L.keys[i], addCell));
-  addCell(`<div class="main">${L.joy.main}</div><div class="hint">${L.joy.hint}</div>`, "joy", { pos: "JOY" });
+  addCell(`<div class="main">7 picks</div><div class="hint">Joystick</div>`, "joy", { pos: "JOY" });
 
   // Row 1: K2..K5
   [2, 3, 4, 5].forEach(i => renderKeyCell(L, L.keys[i], addCell));
@@ -561,14 +413,23 @@ function renderPad() {
 }
 
 function renderKeyCell(L, k, addCell) {
-  let cls = k.style || "frosted";
-  let extraStyle = "";
+  let cls = k.clear ? "frosted" : k.pos === "R3C1" ? "black span2" : "black";
   if (k.api) {
     const slot = deck[k.api.replace(/^deck\./, "")];
     if (slot) cls += ` st-${slot.light}`;
   }
-  const html = `<span class="phys-tag">${k.pos}</span><div class="cap">${k.cap}</div><div class="main">${k.main}</div><div class="hint">${k.hint}</div>`;
-  addCell(html, cls, { pos: k.pos, api: k.api || "", match: k.match || "" });
+  const html = `<div class="cap">${k.cap}</div><div class="main">${k.main}</div><div class="hint">${k.hint}</div>`;
+  addCell(html, cls, { pos: k.pos, api: k.api || "", match: signature(k.press) });
+}
+
+/** "cmd+shift+k" as the browser reports it. */
+function signature(press) {
+  if (!press) return "";
+  const parts = press.split("+");
+  const key = parts.pop();
+  const names = { cmd: "Meta", ctrl: "Control", alt: "Alt", shift: "Shift" };
+  const mods = ["cmd", "ctrl", "alt", "shift"].filter((m) => parts.includes(m)).map((m) => names[m]);
+  return [...mods, { enter: "Enter", esc: "Escape", tab: "Tab" }[key] ?? key].join("+");
 }
 
 function renderAgents() {
@@ -592,10 +453,10 @@ function renderRadial() {
   document.getElementById("radialTitle").textContent = `Layer ${L.num} Joystick Radial — 7 Slots`;
   const g = document.getElementById("radialGrid");
   g.innerHTML = "";
-  L.radial.forEach((r, i) => {
+  L.joystick.forEach((r, i) => {
     const d = document.createElement("div");
     d.className = "rslot";
-    d.dataset.match = r.match || r.label;
+    d.dataset.match = r.text.trim();
     d.innerHTML = `<span><span class="num">${i + 1}.</span>${r.label}</span><span class="tag">sector ${i + 1}</span>`;
     g.appendChild(d);
   });
@@ -611,7 +472,7 @@ function renderMiniGrid() {
     c.onclick = () => { activeLayerIdx = idx; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); };
     c.innerHTML = `
       <h3><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${L.color}"></span>L${L.num}: ${L.name}</h3>
-      <ul>${L.summary.map(s => `<li>• ${s}</li>`).join("")}</ul>
+      <ul>${[L.keys.slice(0, 6), L.keys.slice(6, 10)].map(row => `<li>${row.map(k => k.main).join(", ")}</li>`).join("")}<li>Joystick: ${L.joystick.map(j => j.label).join(", ")}</li></ul>
     `;
     g.appendChild(c);
   });
@@ -632,7 +493,7 @@ window.addEventListener("keydown", (e) => {
   if (e.ctrlKey) parts.push("Control");
   if (e.altKey) parts.push("Alt");
   if (e.shiftKey) parts.push("Shift");
-  if (!["Meta", "Control", "Alt", "Shift"].includes(e.key)) parts.push(e.key);
+  if (!["Meta", "Control", "Alt", "Shift"].includes(e.key)) parts.push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
   const sig = parts.join("+");
   const el = document.querySelector(`.key[data-match="${CSS.escape(sig)}"]`);
   if (el) {

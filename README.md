@@ -30,7 +30,7 @@ npx skills add MaTriXy/agent-deck
 | :---: | :---: | :---: | :---: | :---: |
 | Needs you | Working | Finished, unread | Quiet | Not connected |
 
-**This computer's lights work with any T3 Code.** Lights for other machines, and opening threads with a tap, need a T3 Code [custom frontend](https://t3.codes/docs/custom-frontends) that reports to the bridge: it sends `{ "next": { "light": "needs", "count": 2 }, … }` to `POST http://127.0.0.1:4192/deck` and listens for taps on `/events`. Only the T3 desktop window may do that, and it sends lights and counts, never titles.
+**This computer's lights work with any T3 Code.** Lights for other machines, and opening threads with a tap, need [the T3 Code screen in this repo](./t3-screen/README.md), an unofficial add-on you build yourself. It sends the bridge lights and counts, never titles.
 
 <table>
   <tr>
@@ -49,7 +49,7 @@ The bridge drives per-key RGB through Work Louder’s official local **InputKit 
 
 | Control | One tap | Double tap |
 | --- | --- | --- |
-| **2u Mic** · all layers | Handy dictation `⌘'` | T3 Raw Audio `⌘⇧D` |
+| **2u Mic** · all layers | Handy dictation `⌘'` (or hold) | T3 Raw Audio `⌘⇧D` |
 | **Bottom-right key** | Zero-lag layer cycle · 1 → 2 → 3 → 4 → 5 → 1 | — |
 
 ## One profile, five layers
@@ -76,11 +76,15 @@ Install the [skill](./skills/agent-deck/SKILL.md) with the command above. Use Ge
 
 > Use Agent Deck to find my most frequent replies and commands. Show me a keymap and a physical Keycap Coach guide before installing anything.
 
+**Change a key later by asking for it.** The [edit-deck skill](./skills/edit-deck/SKILL.md) comes with the same install command. The whole pad is one file, [`layout.json`](./layout.json), so you can also edit it yourself.
+
+> Make the bottom-left key on layer 3 open Linear, and change the "yes" on the joystick to "yes, go ahead".
+
 ## Quickstart
 
 For the **Creator Micro 2 Pro** on macOS, connect the pad and open Work Louder Input and T3 Code. Run these commands from the cloned repo with Python 3 and Node.js 24.
 
-1. **Install the Matrixy profile.** The installer backs up Input storage, then **replaces all profiles and actions on the first device**. Omit `--install` to export JSON only.
+1. **Install the Matrixy profile.** The installer backs up Input storage, then **replaces every profile on the pad**. If yours holds anything else, it lists it and stops; add `--replace` to go ahead. Omit `--install` to check `layout.json` and export only.
 
    ```bash
    python3 build_profiles.py --install
@@ -94,13 +98,16 @@ For the **Creator Micro 2 Pro** on macOS, connect the pad and open Work Louder I
    node t3_led_bridge.mjs
    ```
 
+4. **Optional: light every machine.** Build [the T3 Code screen](./t3-screen/README.md).
+
 ## Repo map
 
 | Area | Files |
 | --- | --- |
-| Personalization | [Agent skill](./skills/agent-deck/SKILL.md) · [Local session miner](./skills/agent-deck/scripts/mine_sessions.py) |
+| Personalization | [Your layout](./layout.json) · [Design skill](./skills/agent-deck/SKILL.md) · [Edit skill](./skills/edit-deck/SKILL.md) · [Local session miner](./skills/agent-deck/scripts/mine_sessions.py) |
 | Hardware | [Profile builder](./build_profiles.py) · [Matrixy JSON](./exports/Matrixy-profile.json) |
 | Live controls | [T3 LED bridge](./t3_led_bridge.mjs) · [Light rules](./deck_state.mjs) · [Tester](./dashboard.html) |
+| T3 Code | [Unofficial screen](./t3-screen/README.md): the pile, summary strip, machine colors, pad link |
 | Visual guides | [Keycap Coach](./keycap-guide.html) · [Layer cheat sheet](./cheat-sheet.html) · [Showcase](./docs/index.html) |
 
 ---

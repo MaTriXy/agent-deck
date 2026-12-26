@@ -1,0 +1,90 @@
+/* Themes write their tokens on <html>. A custom property cannot mix in its own value, so <html>
+   keeps the untinted token under another name and <body> overrides the token everything inherits.
+   MachineTint sets --machine-hue wherever it sets data-machine.
+   The sidebar's surface, and so T3's environment artwork, stays untinted; only its edge changes. */
+:root {
+  --machine-base-background: var(--background);
+  --machine-base-chrome: var(--app-chrome-background);
+  --machine-base-muted: var(--contrast-muted-foreground);
+  --machine-base-label: var(--contrast-secondary-label);
+  --machine-base-placeholder: var(--contrast-placeholder);
+  --machine-surface: 5%;
+  --machine-header: 24%;
+}
+
+:root.dark {
+  --machine-surface: 8%;
+  --machine-header: 32%;
+}
+
+/* A pop-out's <body> carries its own machine, or "none", over the main window's. */
+:is(html[data-machine] body:not([data-machine]), body[data-machine]:not([data-machine="none"])) {
+  --background: color-mix(
+    in srgb,
+    var(--machine-hue) var(--machine-surface),
+    var(--machine-base-background)
+  );
+  --app-chrome-background: color-mix(
+    in srgb,
+    var(--machine-hue) var(--machine-surface),
+    var(--machine-base-chrome)
+  );
+  /* The tint costs quiet text some contrast; this pays it back (4.5:1 on the header too). */
+  --contrast-muted-foreground: color-mix(
+    in oklab,
+    var(--contrast-foreground) 25%,
+    var(--machine-base-muted)
+  );
+  --contrast-secondary-label: color-mix(
+    in oklab,
+    var(--contrast-foreground) 25%,
+    var(--machine-base-label)
+  );
+  --contrast-placeholder: color-mix(
+    in oklab,
+    var(--contrast-foreground) 25%,
+    var(--machine-base-placeholder)
+  );
+
+  & [data-chat-header] {
+    --background: color-mix(
+      in srgb,
+      var(--machine-hue) var(--machine-header),
+      var(--machine-base-background)
+    );
+  }
+
+  /* The strip carries status colours, so it stays neutral. */
+  & [data-tldr-strip] {
+    --background: var(--machine-base-background);
+  }
+
+  & [data-app-sidebar] {
+    border-color: color-mix(in srgb, var(--machine-hue) 60%, var(--sidebar));
+  }
+
+  & [data-slot="composer-shell"] {
+    --chat-composer-outline: color-mix(in srgb, var(--machine-hue) 55%, var(--contrast-border));
+  }
+}
+
+[data-machine-badge]:not([hidden]) {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 8rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--machine-hue, currentcolor) 60%, transparent);
+  border-radius: 999px;
+  color: var(--contrast-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+
+  & > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -5,7 +5,6 @@
  */
 export const DECK_KEYS = ["next", "done", "machine.1", "machine.2", "machine.3", "machine.4"];
 
-const OFF = 0;
 const SOLID = 1;
 const PULSE = 3;
 
@@ -14,7 +13,8 @@ export const LIGHTS = {
   working: { color: 0xffa000, brightness: 0.9, effect: SOLID, speed: 0.5 },
   done: { color: 0x18d050, brightness: 0.9, effect: SOLID, speed: 0.5 },
   quiet: { color: 0xe2e8f0, brightness: 0.2, effect: SOLID, speed: 0.5 },
-  off: { color: 0x000000, brightness: 0.0, effect: OFF, speed: 0.5 },
+  // The keyboard refuses effect 0, so dark is solid at no brightness.
+  off: { color: 0x000000, brightness: 0.0, effect: SOLID, speed: 0.5 },
 };
 
 export const allOff = () =>

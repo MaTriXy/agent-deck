@@ -1,0 +1,317 @@
+diff --git a/apps/web/src/advanceToNextThread.ts b/apps/web/src/advanceToNextThread.ts
+index 8b52eada6eeffdc3506ca4a196a5fe566f7f0124..0cf612221667325c51dd334d8946f862dd00e64d 100644
+--- a/apps/web/src/advanceToNextThread.ts
++++ b/apps/web/src/advanceToNextThread.ts
+@@ -1,5 +1,7 @@
+ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+ 
++import { planDeckAdvance } from "./custom/deckChannel";
++
+ /** Snapshots the thread after `threadRef` in the list; the returned function navigates there. */
+ type PlanAdvanceToNextThread = (threadRef: ScopedThreadRef) => () => void;
+ 
+@@ -14,5 +16,5 @@ export function registerAdvanceToNextThread(planner: PlanAdvanceToNextThread): (
+ 
+ /** Null means no sidebar is mounted to supply the list order. */
+ export function planAdvanceToNextThread(threadRef: ScopedThreadRef): (() => void) | null {
+-  return registeredPlanner?.(threadRef) ?? null;
++  return planDeckAdvance(threadRef) ?? registeredPlanner?.(threadRef) ?? null;
+ }
+diff --git a/apps/web/src/components/AppSidebarLayout.tsx b/apps/web/src/components/AppSidebarLayout.tsx
+index 2ba9a7b424a7197427c5712b3bdbc2ec55bed1ee..34c0bb85eb70c4f9b89a64a2cbdf24b68a3607d0 100644
+--- a/apps/web/src/components/AppSidebarLayout.tsx
++++ b/apps/web/src/components/AppSidebarLayout.tsx
+@@ -40,6 +40,8 @@ import {
+   usePanelAnimationSettings,
+   usePanelNavigationSuppression,
+ } from "../panelAnimations";
++import { DeckLink } from "../custom/DeckLink";
++import { MachineTint } from "../custom/MachineTint";
+ import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
+ import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
+ import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
+@@ -518,6 +520,8 @@ export function AppSidebarLayout({
+         ) : null}
+         {children}
+         <BackgroundThreadAnnouncer />
++        <MachineTint />
++        <DeckLink />
+         <RecentThreadSwitcher />
+         <SidebarControl showSidebar={showSidebar} />
+         {isElectron ? <HistorySwipeNavigation /> : null}
+diff --git a/apps/web/src/components/ChatView.tsx b/apps/web/src/components/ChatView.tsx
+index c2dc3f3c383f5b756708fc1df458dbbf924a33a1..96f08abd16444a68003af8c621be11d4c70cba42 100644
+--- a/apps/web/src/components/ChatView.tsx
++++ b/apps/web/src/components/ChatView.tsx
+@@ -136,6 +136,7 @@ import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
+ import { canMoveThreadWorkspaceAtom } from "../state/threadWorkspace";
+ import { MissingWorkspaceWarning } from "./chat/ThreadWorkspaceDialog";
+ import { ChatBannerLane } from "./chat/ChatBannerLane";
++import { TldrStrip } from "../custom/TldrStrip";
+ import * as Option from "effect/Option";
+ import * as Schema from "effect/Schema";
+ import {
+@@ -4263,6 +4264,9 @@ export default function ChatView(props: ChatViewProps) {
+           </header>
+         )}
+ 
++        {isServerThread && !embedded && activeThreadRef ? (
++          <TldrStrip threadRef={activeThreadRef} />
++        ) : null}
+         <div className="relative flex min-h-0 min-w-0 flex-1">
+           <ThreadFindCanvas
+             findOptions={{
+diff --git a/apps/web/src/components/CommandPalette.tsx b/apps/web/src/components/CommandPalette.tsx
+index 176267c239a9329c67f58084a113a23511113a96..20d891e7b43d02e1525a17fa8c1d8def3f9efcab 100644
+--- a/apps/web/src/components/CommandPalette.tsx
++++ b/apps/web/src/components/CommandPalette.tsx
+@@ -74,6 +74,7 @@ import {
+   FolderGit2Icon,
+   FolderIcon,
+   FolderPlusIcon,
++  LayersIcon,
+   MessageSquareDashedIcon,
+   LinkIcon,
+   MessageSquareIcon,
+@@ -2043,6 +2044,17 @@ function OpenCommandPaletteDialog(props: {
+     run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
+   });
+ 
++  actionItems.push({
++    kind: "action",
++    value: "action:pile",
++    searchTerms: ["pile", "waiting", "approve", "merge", "questions", "inbox"],
++    title: gt`Open the pile`,
++    icon: <LayersIcon className={ITEM_ICON_CLASS} />,
++    run: async () => {
++      await navigate({ to: "/pile" });
++    },
++  });
++
+   if (environments.some((environment) => environment.serverConfig !== null)) {
+     actionItems.push({
+       kind: "action",
+diff --git a/apps/web/src/components/chat/ChatHeader.tsx b/apps/web/src/components/chat/ChatHeader.tsx
+index 5bbb6fe4c3de12067f7be94c3ea3aa0f804546db..fa4f79cd33cd867f3ebd3d4339754f30f4200b6a 100644
+--- a/apps/web/src/components/chat/ChatHeader.tsx
++++ b/apps/web/src/components/chat/ChatHeader.tsx
+@@ -51,6 +51,8 @@ import { observeResize } from "~/lib/observeResize";
+ import { cn } from "~/lib/utils";
+ import { textDirection } from "~/textDirection";
+ import { useClientSettings } from "../../hooks/useSettings";
++import { MachineBadge } from "../../custom/MachineTint";
++import { PileBack } from "../../custom/PileBack";
+ import { GuestShareIndicator } from "./GuestShareControls";
+ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+ 
+@@ -327,6 +329,8 @@ export const ChatHeader = memo(function ChatHeader({
+       )}
+       onContextMenu={handleHeaderContextMenu}
+     >
++      <PileBack environmentId={activeThreadEnvironmentId} threadId={activeThreadId} />
++      <MachineBadge environmentId={activeThreadEnvironmentId} />
+       <WorkspaceBreadcrumb
+         ariaLabel={gt`Thread breadcrumb`}
+         className="flex-1 overflow-clip [overflow-clip-margin:2px]"
+diff --git a/apps/web/src/components/sidebar/SidebarChrome.tsx b/apps/web/src/components/sidebar/SidebarChrome.tsx
+index 8999090de9354118e5c4dac4ed22401ae9bfbf7c..fd7dfc6879b381d007b3df04c34134e3240c013e 100644
+--- a/apps/web/src/components/sidebar/SidebarChrome.tsx
++++ b/apps/web/src/components/sidebar/SidebarChrome.tsx
+@@ -2,6 +2,7 @@ import {
+   ArrowLeftIcon,
+   ArrowRightIcon,
+   ChartNoAxesColumnIcon,
++  LayersIcon,
+   SettingsIcon,
+   GiftIcon,
+ } from "lucide-react";
+@@ -261,6 +262,10 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+       setOpenMobile(false);
+     }
+   };
++  const handlePileClick = () => {
++    closeMobileSidebar();
++    void navigate({ to: "/pile" });
++  };
+   const handlePullRequestsClick = () => {
+     closeMobileSidebar();
+     void navigate({
+@@ -323,6 +328,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+             label={gt`Settings`}
+             onClick={handleSettingsClick}
+           />
++          <SidebarUtilityItem
++            icon={<LayersIcon />}
++            label={gt`The pile`}
++            onClick={handlePileClick}
++          />
+           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
+             <SidebarUtilityItem
+               icon={<PullRequestGlyph.pullRequest />}
+diff --git a/apps/web/src/components/sidebar/SidebarThreadRow.tsx b/apps/web/src/components/sidebar/SidebarThreadRow.tsx
+index c0100efffe19f9567722ba8cd815346a2eb71467..659c80c7f1a211811a8450bd0fb99ffd490169b0 100644
+--- a/apps/web/src/components/sidebar/SidebarThreadRow.tsx
++++ b/apps/web/src/components/sidebar/SidebarThreadRow.tsx
+@@ -95,6 +95,7 @@ import type { SidebarThreadSummary } from "../../types";
+ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+ import { cn } from "~/lib/utils";
+ import { textDirection } from "~/textDirection";
++import { useMachine } from "../../custom/MachineTint";
+ import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+ import {
+   AlarmClockFilledIcon,
+@@ -1554,7 +1555,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
+     <SidebarThreadHostPressureIcon environmentId={thread.environmentId} threadId={thread.id} />
+   );
+ 
+-  const environmentIcon = (
++  const machineEmoji = useMachine(thread.environmentId)?.emoji;
++  const environmentIcon = machineEmoji ? (
++    <span aria-hidden>{machineEmoji}</span>
++  ) : (
+     <EnvironmentMachineIcon
+       aria-hidden
+       kind={props.environmentMachine}
+diff --git a/apps/web/src/components/sidebar/SidebarUpdatePill.browser.test.tsx b/apps/web/src/components/sidebar/SidebarUpdatePill.browser.test.tsx
+index 16205ef6fd6d173f6968cba2e494f0a227460e50..65898549525c410fce5ee286e4fff2256a6b43ee 100644
+--- a/apps/web/src/components/sidebar/SidebarUpdatePill.browser.test.tsx
++++ b/apps/web/src/components/sidebar/SidebarUpdatePill.browser.test.tsx
+@@ -217,8 +217,8 @@ describe("SidebarUpdatePill install", () => {
+ 
+ describe("SidebarChromeFooter at the narrowest sidebar", () => {
+   it.each([
+-    ["one update button", "up-to-date", 6],
+-    ["the manual update notice and Update everything", "manual", 7],
++    ["one update button", "up-to-date", 7],
++    ["the manual update notice and Update everything", "manual", 8],
+   ] as const)("keeps every button inside with %s", async (_, status, count) => {
+     await page.viewport(1280, 800);
+     setup({ ...nightlyUpdate([]), status }, { hasUpdates: true });
+diff --git a/apps/web/src/components/sidebar/mainAppLocation.ts b/apps/web/src/components/sidebar/mainAppLocation.ts
+index 18400e36102377464d4ca23723704ea41952a8b9..0d0df875a1cb5e5129e42af5bc10d678ef697b5e 100644
+--- a/apps/web/src/components/sidebar/mainAppLocation.ts
++++ b/apps/web/src/components/sidebar/mainAppLocation.ts
+@@ -17,7 +17,7 @@ export function isAppModalPage(pathname: string) {
+ export function isSidebarUtilityPage(pathname: string) {
+   return (
+     pathname.startsWith("/projects/") ||
+-    /^\/(pull-requests|issues|workflows|wrapped)\/?$/.test(pathname)
++    /^\/(pull-requests|issues|workflows|wrapped|pile)\/?$/.test(pathname)
+   );
+ }
+ 
+diff --git a/apps/web/src/routeTree.gen.ts b/apps/web/src/routeTree.gen.ts
+index b4dea8ca0791cf586dcf3d59e5f4b4a269692303..b3178ff6a7b68390606446f645b3377084ad8ec6 100644
+--- a/apps/web/src/routeTree.gen.ts
++++ b/apps/web/src/routeTree.gen.ts
+@@ -23,6 +23,7 @@ import { Route as ChatWorkflowsRouteImport } from './routes/_chat.workflows'
+ import { Route as ChatUsageRouteImport } from './routes/_chat.usage'
+ import { Route as ChatSettingsRouteImport } from './routes/_chat.settings'
+ import { Route as ChatPullRequestsRouteImport } from './routes/_chat.pull-requests'
++import { Route as ChatPileRouteImport } from './routes/_chat.pile'
+ import { Route as ChatNewRouteImport } from './routes/_chat.new'
+ import { Route as ChatIssuesRouteImport } from './routes/_chat.issues'
+ import { Route as ThreadsEnvironmentIdThreadIdRouteImport } from './routes/threads.$environmentId.$threadId'
+@@ -127,6 +128,11 @@ const ChatPullRequestsRoute = ChatPullRequestsRouteImport.update({
+   path: '/pull-requests',
+   getParentRoute: () => ChatRoute,
+ } as any)
++const ChatPileRoute = ChatPileRouteImport.update({
++  id: '/pile',
++  path: '/pile',
++  getParentRoute: () => ChatRoute,
++} as any)
+ const ChatNewRoute = ChatNewRouteImport.update({
+   id: '/new',
+   path: '/new',
+@@ -318,6 +324,7 @@ export interface FileRoutesByFullPath {
+   '/wrapped': typeof WrappedRoute
+   '/issues': typeof ChatIssuesRoute
+   '/new': typeof ChatNewRoute
++  '/pile': typeof ChatPileRoute
+   '/pull-requests': typeof ChatPullRequestsRoute
+   '/settings': typeof ChatSettingsRouteWithChildren
+   '/usage': typeof ChatUsageRoute
+@@ -366,6 +373,7 @@ export interface FileRoutesByTo {
+   '/wrapped': typeof WrappedRoute
+   '/issues': typeof ChatIssuesRoute
+   '/new': typeof ChatNewRoute
++  '/pile': typeof ChatPileRoute
+   '/pull-requests': typeof ChatPullRequestsRoute
+   '/settings': typeof ChatSettingsRouteWithChildren
+   '/usage': typeof ChatUsageRoute
+@@ -417,6 +425,7 @@ export interface FileRoutesById {
+   '/wrapped': typeof WrappedRoute
+   '/_chat/issues': typeof ChatIssuesRoute
+   '/_chat/new': typeof ChatNewRoute
++  '/_chat/pile': typeof ChatPileRoute
+   '/_chat/pull-requests': typeof ChatPullRequestsRoute
+   '/_chat/settings': typeof ChatSettingsRouteWithChildren
+   '/_chat/usage': typeof ChatUsageRoute
+@@ -469,6 +478,7 @@ export interface FileRouteTypes {
+     | '/wrapped'
+     | '/issues'
+     | '/new'
++    | '/pile'
+     | '/pull-requests'
+     | '/settings'
+     | '/usage'
+@@ -517,6 +527,7 @@ export interface FileRouteTypes {
+     | '/wrapped'
+     | '/issues'
+     | '/new'
++    | '/pile'
+     | '/pull-requests'
+     | '/settings'
+     | '/usage'
+@@ -567,6 +578,7 @@ export interface FileRouteTypes {
+     | '/wrapped'
+     | '/_chat/issues'
+     | '/_chat/new'
++    | '/_chat/pile'
+     | '/_chat/pull-requests'
+     | '/_chat/settings'
+     | '/_chat/usage'
+@@ -720,6 +732,13 @@ declare module '@tanstack/react-router' {
+       preLoaderRoute: typeof ChatPullRequestsRouteImport
+       parentRoute: typeof ChatRoute
+     }
++    '/_chat/pile': {
++      id: '/_chat/pile'
++      path: '/pile'
++      fullPath: '/pile'
++      preLoaderRoute: typeof ChatPileRouteImport
++      parentRoute: typeof ChatRoute
++    }
+     '/_chat/new': {
+       id: '/_chat/new'
+       path: '/new'
+@@ -1030,6 +1049,7 @@ const ChatSettingsRouteWithChildren = ChatSettingsRoute._addFileChildren(
+ interface ChatRouteChildren {
+   ChatIssuesRoute: typeof ChatIssuesRoute
+   ChatNewRoute: typeof ChatNewRoute
++  ChatPileRoute: typeof ChatPileRoute
+   ChatPullRequestsRoute: typeof ChatPullRequestsRoute
+   ChatSettingsRoute: typeof ChatSettingsRouteWithChildren
+   ChatUsageRoute: typeof ChatUsageRoute
+@@ -1043,6 +1063,7 @@ interface ChatRouteChildren {
+ const ChatRouteChildren: ChatRouteChildren = {
+   ChatIssuesRoute: ChatIssuesRoute,
+   ChatNewRoute: ChatNewRoute,
++  ChatPileRoute: ChatPileRoute,
+   ChatPullRequestsRoute: ChatPullRequestsRoute,
+   ChatSettingsRoute: ChatSettingsRouteWithChildren,
+   ChatUsageRoute: ChatUsageRoute,
+diff --git a/apps/web/src/routes/_chat.pile.tsx b/apps/web/src/routes/_chat.pile.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb18aa406ac525d71146d5dd55189d8e3602b6fd
+--- /dev/null
++++ b/apps/web/src/routes/_chat.pile.tsx
+@@ -0,0 +1,7 @@
++import { createFileRoute } from "@tanstack/react-router";
++
++import { PilePage } from "../custom/PilePage";
++
++export const Route = createFileRoute("/_chat/pile")({
++  component: PilePage,
++});

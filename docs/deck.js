@@ -1,23 +1,23 @@
 const $ = selector => document.querySelector(selector)
 const replies = ['Status?', 'Continue', '/compact', 'PR merged', 'Auth done', 'LGTM, merge', 'Tag Codex']
 const profiles = [
-  ['Agent Deck','#00d4ff',['Agent 1','Agent 2','Agent 3','Agent 4','Agent 5','Agent 6','Stop / hold to undo','Send & next / hold to steer / double-tap for background','Command palette / hold for cheat sheet','New thread / hold for local / double-tap for scratch'],['Effort','Open usage'],replies,'Tap a glowing key to focus a thread. Drag the dial or press the top-right joystick.'],
+  ['Agent Deck','#00d4ff',['Next','Done','This computer','Machine 2','Machine 3','Machine 4','Stop / hold to undo','Send & next / hold to steer / double-tap for background','The pile','New thread / hold for local / double-tap for scratch'],['Effort','Open usage'],['Status?','Yes','/compact','PR merged','Auth done','OK, continue','Tag Codex'],'Tap a glowing key to open the thread behind it. Drag the dial or press the top-right joystick.'],
   ['Cockpit & Git','#b876ff',['Model','Mode','Diff','Worktree','Branch','Settle','Terminal','Preview','Copy PR','Files'],['Recent thread','Settle thread'],['/plan','/grill-me','/boost','/learn','Review diff','Commit & PR','Build & test'],'Pick a model, inspect changes and open a PR without leaving T3 Code.'],
   ['Founder Apps','#ffb320',['T3 Code','Rex','Chrome','WhatsApp','Telegram','Xcode','Slack','Raycast','Cheat sheet','Screenshot'],['Volume','Play / pause'],replies,'Jump between apps. The dial now controls your music.'],
   ['Rex Terminal','#22d88b',['Split →','Split ↓','Copy','Paste','Zoom','Close','Ctrl C','Enter','Clear','New tab'],['Terminal tab','New tab'],['git status','git diff --stat','git push','rex ls','/clear','/compact','/usage'],'Split panes, move through tabs and run Git commands from the joystick.'],
   ['Browser PR','#ff5481',['Back','Forward','URL','Copy','Reopen','DevTools','Close','Reload','Find','New tab'],['Browser tab','Reload'],['LGTM','PR merged','@codex review','Fix comments','Rebase','Check CI','Ship it'],'Navigate Chrome and reach for a review reply on the joystick.']
 ]
 const reasons = [
- ['Stop sits on the outside for a quick escape.','Send and move on with one press beside Stop.','The center key opens the full command list.','Start fresh from the opposite end of the row.'],
+ ['Stop sits on the outside for a quick escape.','Send and move on with one press beside Stop.','See everything that waits for you on one page.','Start fresh from the opposite end of the row.'],
  ['Choose a model beside the mode switch.','Change how the selected model works.','Start the review row by inspecting changes.','Isolate work beside the diff shortcut.','Switch branches beside worktrees.','Finish a thread at the end of the row. Hold to pin.','Open a shell below the diff.','Check the result next to the terminal.','Copy a PR number. Hold for the ref.','Pick a file. Hold to stash your prompt.'],
  ['Keep your main workspace in the first slot.','Focus a shell right beside T3 Code.','Start the web and chat row in Chrome.','Open WhatsApp beside Telegram.','Switch chat apps with one finger.','Return to the IDE at the row’s edge.','Open team chat just below Chrome.','Launch commands from the center.','Check bindings next to the launcher.','Capture the screen from the outside key.'],
  ['Make a right pane with the first split key.','Create a pane below beside the right split.','Copy from the shell beside Paste.','Paste without moving to the keyboard.','Enlarge a pane before deciding to close it.','Close the pane from the row’s edge.','Interrupt a process in the Stop position.','Run the command in the Send position.','Clear output beside Enter.','Open a tab in the New thread position.'],
  ['Go back with the left navigation key.','Move forward with the right key.','Focus the address bar beside Copy.','Copy a selected link beside URL.','Restore a closed tab near Close.','Inspect the page from the row’s edge.','Close this tab in the Stop position.','Refresh the PR beside Close.','Search the page next to Reload.','Open a tab in the New thread position.']
 ]
-const states = ['Thinking','Needs input','Complete','Idle']
-const colors = ['#459bff','#ffb52b','#3ae595','#e4e5e5']
-const threads = ['Refactor auth','Review checkout','Build landing page','Run unit tests','Update docs','Fix navigation']
-const statusIds = [0,1,2,3,0,2]
+const states = ['Needs you','Working','Finished','Quiet']
+const colors = ['#ff3b30','#ffb52b','#3ae595','#e4e5e5']
+const opens = ['whoever has waited longest, on any machine','the newest finished work you have not read','what is most urgent on this computer','what is most urgent on your second machine','what is most urgent on your third machine','what is most urgent on your fourth machine']
+const statusIds = [0,2,1,0,2,3]
 let layer = 0, focus = -1, rotation = 0, lastTap = -1000
 const play = $('.play'), radial = $('#radial'), stick = $('#stick'), dial = $('#dial')
 function inspect(title, detail) {
@@ -39,16 +39,16 @@ function menu(open) {
   for(const button of document.querySelectorAll('#device > button, .key')) button.inert = open
   if(open) $('#close').focus({preventScroll:true})
 }
-// Keep one example of each state visible while two demo jobs progress.
+// Next and Done stay put; two machines move between working, finished and quiet.
 setInterval(() => {
   if (layer || document.hidden || !radial.hidden) return
   for (const i of [4,5]) {
     const button = $('#keys').children[i]
     if (focus === i || button.matches(':hover, :focus')) continue
-    const state = statusIds[i] = (statusIds[i]+1)%4
+    const state = statusIds[i] = statusIds[i]%3+1
     button.style.setProperty('--led',colors[state])
-    button.classList.toggle('pulse',state<2)
-    button.setAttribute('aria-label','Agent '+(i+1)+' · '+states[state])
+    button.classList.toggle('pulse',state===0)
+    button.setAttribute('aria-label',profiles[0][2][i]+' · '+states[state])
   }
 }, 6500)
 function showLayer(index) {
@@ -63,19 +63,19 @@ function showLayer(index) {
     const b = document.createElement('button')
     const agent = !layer && i<6
     const state = statusIds[i]
-    b.className = 'key'+(i<6?' frost':'')+(agent && state<2?' pulse':'')+(agent && i===focus?' focused':'')
+    b.className = 'key'+(i<6?' frost':'')+(agent && state===0?' pulse':'')+(agent && i===focus?' focused':'')
     b.style.left = [17.1,33.7,50.3,67][i<2?i+1:(i-2)%4]+'%'
     b.style.top = (i<2?15.6:i<6?31.45:47.45)+'%'
     b.style.setProperty('--led',agent?colors[state]:color)
     if(layer) b.innerHTML = '<span>'+key+'</span>'
     b.setAttribute('aria-label',agent?key+' · '+states[statusIds[i]]:key)
-    const hint = () => agent ? inspect(key+' · '+states[statusIds[i]],threads[i]+' — tap to jump to T3 Code thread '+(i+1)+' (⌘'+(i+1)+'). The top six keys match thread order.') : inspect(key,reasons[layer][layer?i:i-6])
+    const hint = () => agent ? inspect(key+' · '+states[statusIds[i]],'Tap to open '+opens[i]+'.') : inspect(key,reasons[layer][layer?i:i-6])
     bind(b,hint,() => {
       if(!agent) return hint()
       focus = i
       $('.focused')?.classList.remove('focused')
       b.classList.add('focused')
-      inspect('Focused · '+threads[i],'T3 Code / ⌘'+(i+1)+' · '+states[statusIds[i]]+'. The top six keys follow thread order so you can jump by feel.')
+      inspect('Opened from '+key,'T3 Code opens '+opens[i]+'. Tap again for the next one.')
     })
     $('#keys').append(b)
   })
@@ -93,7 +93,7 @@ function showLayer(index) {
     radial.append(b)
   })
   inspect('L'+(layer+1)+' / '+name,description)
-  const message = 'My favorite Agent Deck layer is '+name+'. Six live T3 Code threads on a Work Louder Creator Micro 2. Which shortcuts would you map?\n\nBuilt by @elkriefy\nhttps://github.com/MaTriXy/agent-deck\n\n#AgentDeck #WorkLouder #BuildInPublic'
+  const message = 'My favorite Agent Deck layer is '+name+'. A live light for every machine on a Work Louder Creator Micro 2. Which shortcuts would you map?\n\nBuilt by @elkriefy\nhttps://github.com/MaTriXy/agent-deck\n\n#AgentDeck #WorkLouder #BuildInPublic'
   $('#tweet').textContent = message
   $('#intent').href = 'https://twitter.com/intent/tweet?text='+encodeURIComponent(message)
 }

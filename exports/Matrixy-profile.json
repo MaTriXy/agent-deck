@@ -532,12 +532,12 @@
                 "a2": 0.9375
               },
               {
-                "k": "SA_36",
+                "k": "SA_11",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_37",
+                "k": "SA_36",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -670,37 +670,37 @@
                 "a2": 0.3125
               },
               {
-                "k": "SA_38",
+                "k": "SA_37",
                 "a1": 0.3125,
                 "a2": 0.4375
               },
               {
-                "k": "SA_39",
+                "k": "SA_12",
                 "a1": 0.4375,
                 "a2": 0.5625
               },
               {
-                "k": "SA_40",
+                "k": "SA_38",
                 "a1": 0.5625,
                 "a2": 0.6875
               },
               {
-                "k": "SA_41",
+                "k": "SA_39",
                 "a1": 0.6875,
                 "a2": 0.8125
               },
               {
-                "k": "SA_42",
+                "k": "SA_40",
                 "a1": 0.8125,
                 "a2": 0.9375
               },
               {
-                "k": "SA_43",
+                "k": "SA_41",
                 "a1": 0.9375,
                 "a2": 0.0625
               },
               {
-                "k": "SA_44",
+                "k": "SA_42",
                 "a1": 0.0625,
                 "a2": 0.1875
               }
@@ -2156,7 +2156,7 @@
         "actionType": 1
       },
       "onHold": {
-        "keycode": "KC_NONE",
+        "keycode": "KA_1",
         "delay": 0,
         "actionType": 1
       },
@@ -2346,87 +2346,6 @@
       },
       "onHold": {
         "keycode": "KA_28",
-        "delay": 0,
-        "actionType": 1
-      },
-      "doubleTap": {
-        "keycode": "KC_NONE",
-        "delay": 0,
-        "actionType": 1
-      },
-      "tapHold": {
-        "keycode": "KC_NONE",
-        "delay": 0,
-        "actionType": 1
-      },
-      "tappingTerms": 200
-    },
-    {
-      "id": 9,
-      "name": "Layer: L2 / 2x L3",
-      "color": null,
-      "icon": null,
-      "tap": {
-        "keycode": "KI_LS2",
-        "delay": 0,
-        "actionType": 1
-      },
-      "onHold": {
-        "keycode": "KC_NONE",
-        "delay": 0,
-        "actionType": 1
-      },
-      "doubleTap": {
-        "keycode": "KI_LS3",
-        "delay": 0,
-        "actionType": 1
-      },
-      "tapHold": {
-        "keycode": "KC_NONE",
-        "delay": 0,
-        "actionType": 1
-      },
-      "tappingTerms": 200
-    },
-    {
-      "id": 10,
-      "name": "Layer: L1 / 2x L3",
-      "color": null,
-      "icon": null,
-      "tap": {
-        "keycode": "KI_LS1",
-        "delay": 0,
-        "actionType": 1
-      },
-      "onHold": {
-        "keycode": "KC_NONE",
-        "delay": 0,
-        "actionType": 1
-      },
-      "doubleTap": {
-        "keycode": "KI_LS3",
-        "delay": 0,
-        "actionType": 1
-      },
-      "tapHold": {
-        "keycode": "KC_NONE",
-        "delay": 0,
-        "actionType": 1
-      },
-      "tappingTerms": 200
-    },
-    {
-      "id": 11,
-      "name": "Back to T3 / Hold L1",
-      "color": null,
-      "icon": null,
-      "tap": {
-        "keycode": "SA_23",
-        "delay": 0,
-        "actionType": 1
-      },
-      "onHold": {
-        "keycode": "KI_LS1",
         "delay": 0,
         "actionType": 1
       },
@@ -2804,16 +2723,6 @@
     },
     {
       "id": 36,
-      "name": "/compact",
-      "color": null,
-      "icon": null,
-      "type": "TEXT_STEP",
-      "payload": {
-        "text": "/compact"
-      }
-    },
-    {
-      "id": 37,
       "name": "/usage",
       "color": null,
       "icon": null,
@@ -2823,7 +2732,7 @@
       }
     },
     {
-      "id": 38,
+      "id": 37,
       "name": "LGTM",
       "color": null,
       "icon": null,
@@ -2833,17 +2742,7 @@
       }
     },
     {
-      "id": 39,
-      "name": "PR merged",
-      "color": null,
-      "icon": null,
-      "type": "TEXT_STEP",
-      "payload": {
-        "text": "PR merged"
-      }
-    },
-    {
-      "id": 40,
+      "id": 38,
       "name": "@codex review",
       "color": null,
       "icon": null,
@@ -2853,7 +2752,7 @@
       }
     },
     {
-      "id": 41,
+      "id": 39,
       "name": "Address comments",
       "color": null,
       "icon": null,
@@ -2863,7 +2762,7 @@
       }
     },
     {
-      "id": 42,
+      "id": 40,
       "name": "Rebase main",
       "color": null,
       "icon": null,
@@ -2873,7 +2772,7 @@
       }
     },
     {
-      "id": 43,
+      "id": 41,
       "name": "Check CI",
       "color": null,
       "icon": null,
@@ -2883,7 +2782,7 @@
       }
     },
     {
-      "id": 44,
+      "id": 42,
       "name": "Ready to merge",
       "color": null,
       "icon": null,
@@ -2960,10 +2859,7 @@
         5,
         6,
         7,
-        8,
-        9,
-        10,
-        11
+        8
       ]
     }
   ],
@@ -3013,9 +2909,7 @@
         39,
         40,
         41,
-        42,
-        43,
-        44
+        42
       ]
     }
   ]

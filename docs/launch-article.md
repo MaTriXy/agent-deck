@@ -2,6 +2,8 @@
 
 *I mined 6,000+ of my own AI coding sessions and 90,000+ messages — locally PII-redacted down to 28,000+ clean prompts — to design a macro pad, then wired its keys to my running agents.*
 
+> **This is the story of version 1.** In version 2 the six clear keys show who needs you on every machine. The [README](../README.md) describes it.
+
 By [MaTriXy](https://github.com/MaTriXy) · [@elkriefy](https://x.com/elkriefy) on X · [GitHub repo](https://github.com/MaTriXy/agent-deck)
 
 ![A Creator Micro 2 on a desk, six frosted Agent Keys glowing cyan above a row of black command keys](./media/hardware-cyan-glow.jpg)

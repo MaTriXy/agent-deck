@@ -5,6 +5,8 @@ description: Harness-agnostic skill for ANY AI agent/model (Gemini, Claude, Code
 
 # Creator Micro 2 Power Deck Skill
 
+To change a deck that already exists, use the `edit-deck` skill instead.
+
 Use this skill on **any harness or model** (T3 Code, Claude Code, Codex, Gemini/Antigravity, DeepSeek, Cursor, OpenCode, etc.) when a user wants to turn a **Work Louder Creator Micro 2 (or Pro)** into a data-driven AI engineering deck tailored to their real daily workflow.
 
 Users may interact via **text, voice dictation, raw audio, or photos** of their physical keyboard and keycap tray.
@@ -63,15 +65,16 @@ Ask the user to share a photo (or description) of their physical **Work Louder k
    - The **4 Black command caps** on Row 2 visually match their cross-layer semantic roles.
    - The **2u Mic** stays anchored on Row 3 middle across all layers.
    - The **7th Frosted cap** (or a cycle-arrows icon cap) sits on Row 3 right (`R3C3`) as the active-layer color indicator.
-2. Generate an updated `keycap-guide.html` and `dashboard.html` matching their exact caps.
+2. Put their caps under `caps` in `layout.json`, which feeds the cheat sheet and the tester, and update `keycap-guide.html`.
 
 ---
 
 ## Phase 4: Generate, Install, & Run Live RGB Bridge
 
-1. Update `build_profiles.py` with the user's personalized layout and run:
+1. Put the user's personalized layout in `layout.json` (the `edit-deck` skill explains the file) and run:
    ```bash
-   python3 build_profiles.py --install
+   python3 build_profiles.py            # names any mistake
+   python3 build_profiles.py --install  # stops if it would erase something on the pad
    ```
 2. Ask the user to open **Work Louder Input** and make one tiny UI nudge (e.g. brightness `90% → 91%`) to trigger `fs.writebin` sync to the hardware.
 3. Start the live RGB LED bridge + real-time web showcase (`http://127.0.0.1:4192`):

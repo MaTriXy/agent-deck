@@ -26,6 +26,7 @@ const BASE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const WS_URL = process.env.DECK_INPUT_URL ?? "ws://127.0.0.1:19147/input";
 const DASHBOARD_PORT = Number(process.env.DECK_PORT ?? 4192);
 const DASHBOARD_HTML = path.join(BASE_DIR, "dashboard.html");
+const LAYERS_JS = path.join(BASE_DIR, "docs", "layers.js");
 const INPUT_LOG = path.join(os.homedir(), "Library", "Logs", "input", "main.log");
 const APP_NAME = "T3 Code LED Bridge";
 const T3_DB_PATH =
@@ -38,6 +39,8 @@ const T3_ORIGINS = new Set(
 );
 const MAX_REPORT_BYTES = 4096;
 const POLL_MS = 1000;
+/** After the keyboard refuses a light. It allows only 40 requests in 10 seconds. */
+const RETRY_LIGHT_MS = 15_000;
 /** After an unanswered permission request, so the popup doesn't keep coming back. */
 const ASK_AGAIN_MS = 10 * 60 * 1000;
 const sseClients = new Set();
@@ -244,14 +247,15 @@ function startDashboardServer(client) {
       }
       return;
     }
-    if (urlPath === "/" || urlPath === "/index.html") {
+    const page = { "/": DASHBOARD_HTML, "/index.html": DASHBOARD_HTML, "/layers.js": LAYERS_JS }[urlPath];
+    if (page !== undefined) {
       try {
-        const html = fs.readFileSync(DASHBOARD_HTML, "utf8");
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        const html = fs.readFileSync(page, "utf8");
+        res.writeHead(200, { "Content-Type": MIME[path.extname(page)] });
         res.end(html);
       } catch (err) {
         res.writeHead(500);
-        res.end("Dashboard file missing: " + err.message);
+        res.end("Missing file: " + err.message);
       }
       return;
     }
@@ -271,6 +275,7 @@ class BridgeClient {
     this.pending = new Map();
     this.deviceId = null;
     this.lastLights = {};
+    this.retryLightAt = {};
     this.lastSnapshotJson = "";
     this.syncing = false;
     this.pollTimer = null;
@@ -336,6 +341,7 @@ class BridgeClient {
         await this.authenticateOrAuthorize();
         await this.refreshDevice();
         this.lastLights = {};
+        this.retryLightAt = {};
         await this.syncLeds();
         this.pollTimer = setInterval(() => this.syncLeds(), POLL_MS);
       } catch (err) {
@@ -362,6 +368,7 @@ class BridgeClient {
         const micro = devs.find((d) => String(d.deviceType).includes("creator_micro")) || devs[0];
         this.deviceId = micro ? micro.id : null;
         this.lastLights = {};
+        this.retryLightAt = {};
         log("Devices updated -> active deviceId:", this.deviceId);
         if (this.deviceId) {
           this.fetchInitialDeviceInfo();
@@ -457,6 +464,7 @@ class BridgeClient {
       for (const key of DECK_KEYS) {
         const { light } = deck[key];
         if (this.lastLights[key] === light) continue;
+        if (Date.now() < (this.retryLightAt[key] ?? 0)) continue;
         const { color, brightness, effect, speed } = LIGHTS[light];
         try {
           await this.rpc("setKeyLighting", {
@@ -477,6 +485,7 @@ class BridgeClient {
             this.lastLights[key] = light;
           } else {
             log(`Light ${key} failed:`, err.message);
+            this.retryLightAt[key] = Date.now() + RETRY_LIGHT_MS;
           }
         }
       }

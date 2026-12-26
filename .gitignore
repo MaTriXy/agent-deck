@@ -5,3 +5,5 @@ bridge.log
 .DS_Store
 __pycache__/
 *.pyc
+t3-screen/.t3code/
+t3-screen/settings.ts

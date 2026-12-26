@@ -1,491 +1,396 @@
 #!/usr/bin/env python3
 """
-Declarative Single-Profile Generator & Installer for Work Louder Creator Micro 2 Pro.
+Builds the Creator Micro 2 Pro profile described in layout.json.
 
-Builds ONE clean profile ("Matrixy", Profile 0) with 5 color-coded AppSense layers:
-  Layer 1 (Cyan)   : Agent Deck     -> auto-linked to T3 Code (Nightly) [2 inbox + 4 machine lights]
-  Layer 2 (Purple) : Cockpit & Git  -> manual 1-tap from Layer 1
-  Layer 3 (Amber)  : Founder & Apps -> manual 2x-tap (T3, Rex, Chrome, Slack, WhatsApp, Telegram, Xcode, Raycast)
-  Layer 4 (Green)  : Rex Terminal   -> auto-linked to Rex
-  Layer 5 (Blue)   : Browser PR     -> auto-linked to Google Chrome
+  python3 build_profiles.py              check layout.json, then write exports/ and docs/layers.js
+  python3 build_profiles.py --show 1     print a layer
+  python3 build_profiles.py --install    also put it in Work Louder Input, after a backup
 
-Also exports `exports/Matrixy-profile.json` for backup/sharing, and with `--install`
-cleanly replaces all profiles in Work Louder Input with `Matrixy` as Profile 0.
+The install replaces every profile on the pad. It stops when a layout it did not install is there,
+or when keys were changed in Input since, and lists the changes. --replace goes ahead anyway.
 """
 import argparse
 import copy
 import json
+import re
 import shutil
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+LAYOUT = BASE_DIR / "layout.json"
 OUT_DIR = BASE_DIR / "exports"
+LAYERS_JS = BASE_DIR / "docs" / "layers.js"
 BACKUP_DIR = BASE_DIR / "backups"
+LAST_INSTALL = BACKUP_DIR / "last-install.json"
 INPUT_STORAGE = Path.home() / "Library/Application Support/input/input_storage.json"
+INPUT_APP = "/Applications/input.app"
 
-OUT_DIR.mkdir(parents=True, exist_ok=True)
-BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+RELEASE, PRESS, CLICK = 0, 1, 2
+ROWS = [2, 4, 4, 2]
+POSITIONS = [["R0C1", "R0C2"], ["R1C0", "R1C1", "R1C2", "R1C3"], ["R2C0", "R2C1", "R2C2", "R2C3"], ["R3C1", "R3C3"]]
+KINDS = ("press", "tap", "type", "open", "light")
+MODIFIERS = {"cmd": "KC_LGUI", "shift": "KC_LSFT", "ctrl": "KC_LCTL", "alt": "KC_LALT"}
+SYMBOLS = {"cmd": "⌘", "shift": "⇧", "ctrl": "⌃", "alt": "⌥"}
+KEYS = {
+    "enter": "KC_ENT", "tab": "KC_TAB", "esc": "KC_ESC", "space": "KC_SPC", "backspace": "KC_BSPC",
+    "delete": "KC_DEL", "up": "KC_UP", "down": "KC_DOWN", "left": "KC_LEFT", "right": "KC_RGHT",
+    "home": "KC_HOME", "end": "KC_END", "page up": "KC_PGUP", "page down": "KC_PGDN",
+    "'": "KC_QUOT", ".": "KC_DOT", ",": "KC_COMM", "[": "KC_LBRC", "]": "KC_RBRC", ";": "KC_SCLN",
+    "/": "KC_SLSH", "\\": "KC_BSLS", "-": "KC_MINS", "=": "KC_EQL", "`": "KC_GRV",
+    **{c: f"KC_{c.upper()}" for c in "abcdefghijklmnopqrstuvwxyz0123456789"},
+    **{f"f{n}": f"KC_F{n}" for n in range(1, 21)},
+}
+# Usable in place of an action's name.
+BUILT_IN = {
+    "none": "KC_NONE", "enter": "KC_ENT", "esc": "KC_ESC",
+    "volume up": "KC_VOLU", "volume down": "KC_VOLD", "mute": "KC_MUTE",
+    "play": "KC_MPLY", "next track": "KC_MNXT", "previous track": "KC_MPRV",
+    "cheat sheet": "KI_CS_TOGGLE",
+    **{f"layer {n}": f"KI_LS{n}" for n in range(1, 7)},
+}
 
-RELEASE = 0
-PRESS = 1
-CLICK = 2
+
+class LayoutError(Exception):
+    pass
 
 
 def ki(keycode: str = "KC_NONE", delay: int = 0, action_type: int = PRESS) -> dict:
     return {"keycode": keycode, "delay": delay, "actionType": action_type}
 
 
-def combo_inputs(mods: list[str], key: str, delay_ms: int = 10) -> list[dict]:
-    seq = [ki(m, 0, PRESS) for m in mods]
-    seq.append(ki(key, delay_ms, CLICK))
-    seq.extend(ki(m, 0, RELEASE) for m in reversed(mods))
-    return seq
+def split_shortcut(name: str, shortcut: str) -> tuple[list[str], str]:
+    *mods, key = shortcut.lower().split("+")
+    wrong = [m for m in mods if m not in MODIFIERS] + ([key] if key not in KEYS else [])
+    if wrong:
+        raise LayoutError(f'"{name}": "{shortcut}" has an unknown key: {", ".join(wrong) or "+"}. '
+                          f'Write it like "cmd+shift+k"; modifiers are {", ".join(MODIFIERS)}.')
+    return mods, key
 
 
-def radial_sectors(keys_7: list[str]) -> dict:
-    assert len(keys_7) == 7
-    angles = [
-        (0.1875, 0.3125),  # Bottom (Cancel: KI_X)
-        (0.3125, 0.4375),  # Bottom-Left
-        (0.4375, 0.5625),  # Left
-        (0.5625, 0.6875),  # Top-Left
-        (0.6875, 0.8125),  # Top
-        (0.8125, 0.9375),  # Top-Right
-        (0.9375, 0.0625),  # Right
-        (0.0625, 0.1875),  # Bottom-Right
-    ]
-    sectors = [{"k": "KI_X", "a1": angles[0][0], "a2": angles[0][1]}]
-    for idx, k in enumerate(keys_7, start=1):
-        sectors.append({"k": k, "a1": angles[idx][0], "a2": angles[idx][1]})
+def combo_inputs(name: str, shortcut: str) -> list[dict]:
+    mods, key = split_shortcut(name, shortcut)
+    codes = [MODIFIERS[m] for m in mods]
+    return [*(ki(m) for m in codes), ki(KEYS[key], 10, CLICK), *(ki(m, 0, RELEASE) for m in reversed(codes))]
+
+
+def radial_sectors(keys: list[str]) -> dict:
+    sectors = [{"k": "KI_X", "a1": 0.1875, "a2": 0.3125}]  # Bottom: cancel
+    # Then clockwise from bottom-left. The seventh ends where the cancel sector starts.
+    for index, key in enumerate(keys):
+        start = 0.3125 + index * 0.125
+        sectors.append({"k": key, "a1": start % 1, "a2": (start + 0.125) % 1})
     return {"type": "RADIAL", "sectors": sectors}
 
 
-def make_lights(hex_color: str) -> dict:
-    rgb_int = int(hex_color.lstrip("#"), 16)
+def make_lights(color: str) -> dict:
+    rgb = int(color.lstrip("#"), 16)
     return {
-        "backlight": {
-            "effect": "solid",
-            "brightness": 0.9,
-            "speed": 0.5,
-            "magic": 1,
-            "color": rgb_int,
-        },
-        "underglow": {
-            "effect": "solid",
-            "brightness": 0.85,
-            "speed": 0.5,
-            "magic": 1,
-            "color": rgb_int,
-        },
+        part: {"effect": "solid", "brightness": brightness, "speed": 0.5, "magic": 1, "color": rgb}
+        for part, brightness in (("backlight", 0.9), ("underglow", 0.85))
     }
 
 
-class Builder:
-    def __init__(self, profile_name: str):
-        self.profile_name = profile_name
-        self.actions: list[dict] = []
-        self.multiactions: list[dict] = []
-        self.smart_actions: list[dict] = []
-        self._aid = 1
-        self._mid = 1
-        self._sid = 1
+def check(layout: dict) -> None:
+    """Says everything that is wrong at once, in words that name the place to fix."""
+    problems = []
+    actions = layout.get("actions", {})
+    known = lambda ref: ref in actions or ref in BUILT_IN
+    for name, action in actions.items():
+        if name in BUILT_IN:
+            problems.append(f'Action "{name}" has the name of a built-in key. Rename it.')
+        kinds = [k for k in KINDS if k in action]
+        if len(kinds) != 1:
+            problems.append(f'Action "{name}" needs exactly one of: {", ".join(KINDS)}.')
+        if not action.get("label"):
+            problems.append(f'Action "{name}" needs a label.')
+        if "press" in action:
+            try:
+                split_shortcut(name, action["press"])
+            except LayoutError as err:
+                problems.append(str(err))
+        for gesture in ("tap", "hold", "double"):
+            ref = action.get(gesture)
+            if ref is not None and not known(ref):
+                problems.append(f'Action "{name}": {gesture} is "{ref}", which does not exist.')
+            elif ref in actions and "tap" in actions[ref]:
+                problems.append(f'Action "{name}": {gesture} can\'t be "{ref}", which has gestures of its own.')
+    # Input drops repeated phrases and renumbers the rest, which shifts later joystick picks.
+    seen: dict = {}
+    for name, action in actions.items():
+        what = (action.get("label"), action.get("type"))
+        if "type" in action and seen.setdefault(what, name) != name:
+            problems.append(f'Actions "{seen[what]}" and "{name}" are the same phrase. Use one for both.')
+    layers = layout.get("layers", [])
+    if not 1 <= len(layers) <= 6:
+        problems.append("The pad holds 1 to 6 layers.")
+    for number, layer in enumerate(layers, 1):
+        where = f'Layer {number} ("{layer.get("name")}")'
+        if [len(row) for row in layer.get("keys", [])] != ROWS:
+            problems.append(f"{where}: keys must be rows of 2, 4, 4 and 2.")
+        if len(layer.get("joystick", [])) != 7:
+            problems.append(f'{where}: the joystick needs 7 picks. Use "none" for an empty one.')
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", layer.get("color", "")):
+            problems.append(f'{where}: color must look like "#00D4FF".')
+        dial = layer.get("dial", {})
+        used = [*(k for row in layer.get("keys", []) for k in row), *layer.get("joystick", []),
+                *(dial.get(turn) for turn in ("right", "left", "press"))]
+        for ref in dict.fromkeys(used):
+            if not known(ref):
+                problems.append(f'{where}: "{ref}" does not exist.')
+            elif re.fullmatch(r"layer \d", ref) and int(ref[-1]) > len(layers):
+                problems.append(f'{where}: there is no {ref}.')
+    if problems:
+        raise LayoutError("\n".join(f"- {p}" for p in problems))
 
-    def action(self, name: str, mods: list[str], key: str) -> str:
-        aid = self._aid
-        self._aid += 1
-        self.actions.append({
-            "id": aid,
-            "name": name,
-            "color": None,
-            "icon": None,
-            "keyInputs": combo_inputs(mods, key),
-        })
-        return f"KA_{aid}"
 
-    def multiaction(
-        self,
-        name: str,
-        tap: str = "KC_NONE",
-        hold: str = "KC_NONE",
-        double_tap: str = "KC_NONE",
-        tap_hold: str = "KC_NONE",
-        tapping_terms: int = 200,
-    ) -> str:
-        mid = self._mid
-        self._mid += 1
-        self.multiactions.append({
-            "id": mid,
-            "name": name,
-            "color": None,
-            "icon": None,
-            "tap": ki(tap),
-            "onHold": ki(hold),
-            "doubleTap": ki(double_tap),
-            "tapHold": ki(tap_hold),
-            "tappingTerms": tapping_terms,
-        })
-        return f"KM_{mid}"
+def build(layout: dict) -> dict:
+    """The profile as Work Louder Input stores it."""
+    check(layout)
+    codes = dict(BUILT_IN)
+    actions, gestures, smart = [], [], []
+    for name, action in layout["actions"].items():
+        kind = next(k for k in KINDS if k in action)
+        into, prefix = {"press": (actions, "KA"), "tap": (gestures, "KM")}.get(kind, (smart, "SA"))
+        into.append((name, action))
+        codes[name] = f"{prefix}_{len(into)}"
 
-    def smart_text(self, name: str, text: str) -> str:
-        sid = self._sid
-        self._sid += 1
-        self.smart_actions.append({
-            "id": sid,
-            "name": name,
-            "color": None,
-            "icon": None,
-            "type": "TEXT_STEP",
-            "payload": {"text": text},
-        })
-        return f"SA_{sid}"
+    def entry(number: int, action: dict, **rest) -> dict:
+        return {"id": number, "name": action["label"], "color": None, "icon": None, **rest}
 
-    def smart_app(self, name: str, app_name: str, app_path: str) -> str:
-        sid = self._sid
-        self._sid += 1
-        self.smart_actions.append({
-            "id": sid,
-            "name": name,
-            "color": None,
-            "icon": None,
-            "type": "APP_STEP",
-            "payload": {"name": app_name, "path": app_path},
-        })
-        return f"SA_{sid}"
+    def smart_step(action: dict) -> dict:
+        if "type" in action:
+            return {"type": "TEXT_STEP", "payload": {"text": action["type"]}}
+        if "open" in action:
+            return {"type": "APP_STEP", "payload": {"name": Path(action["open"]).stem, "path": action["open"]}}
+        return {"type": "API", "payload": {"id": action["light"]}}
 
-    def smart_api(self, name: str, identifier: str) -> str:
-        sid = self._sid
-        self._sid += 1
-        self.smart_actions.append({
-            "id": sid,
-            "name": name,
-            "color": None,
-            "icon": None,
-            "type": "API",
-            "payload": {"id": identifier},
-        })
-        return f"SA_{sid}"
-
-    def layer(
-        self,
-        layer_id: int,
-        name: str,
-        color_hex: str,
-        grid: list[list[str]],
-        encoder: list[str],
-        joystick: dict,
-        linked_app_id: int | None = None,
-    ) -> dict:
-        assert [len(r) for r in grid] == [2, 4, 4, 3]
-        assert len(encoder) == 3
-        obj = {
-            "id": layer_id,
-            "name": name,
-            "color": color_hex,
+    apps = list(dict.fromkeys(layer["app"] for layer in layout["layers"] if "app" in layer))
+    layers = []
+    for index, layer in enumerate(layout["layers"]):
+        dial = layer["dial"]
+        rows = [[codes[k] for k in row] for row in layer["keys"]]
+        rows[3].insert(0, "KC_NONE")  # The logo, which is not a key.
+        item = {
+            "id": index,
+            "name": layer["name"],
+            "color": layer["color"],
             "layout": {
-                "keymap": grid,
-                "encoders": [encoder],
-                "joystick": joystick,
+                "keymap": rows,
+                "encoders": [[codes[dial[turn]] for turn in ("right", "left", "press")]],
+                "joystick": radial_sectors([codes[k] for k in layer["joystick"]]),
             },
             "os": 0,
-            "lights": make_lights(color_hex),
+            "lights": make_lights(layer["color"]),
         }
-        if linked_app_id is not None:
-            obj["linkedAppId"] = linked_app_id
-        return obj
+        if "app" in layer:
+            item["linkedAppId"] = apps.index(layer["app"]) + 1
+        layers.append(item)
 
-
-def build_matrixy():
-    b = Builder("Matrixy")
-
-    linked_apps = [
-        {"id": 1, "name": "T3 Code (Nightly)", "process": "T3 Code (Nightly)", "path": "/Applications/T3 Code (Nightly).app"},
-        {"id": 2, "name": "Rex", "process": "Rex", "path": "/Applications/Rex.app"},
-        {"id": 3, "name": "Google Chrome", "process": "Google Chrome", "path": "/Applications/Google Chrome.app"},
-        {"id": 4, "name": "Brave Browser", "process": "Brave Browser", "path": "/Applications/Brave Browser.app"},
-    ]
-
-    # --- Shared Voice & Core Shortcuts ---
-    handy_dictate = b.action("Handy Dictate (Cmd+')", ["KC_LGUI"], "KC_QUOT")
-    t3_dictate = b.action("T3 Raw Audio (Cmd+Shift+D)", ["KC_LGUI", "KC_LSFT"], "KC_D")
-    ma_mic = b.multiaction("Mic: Tap Handy / 2x T3 Audio", tap=handy_dictate, double_tap=t3_dictate)
-
-    # --- T3 Code Actions ---
-    send_next = b.action("Send & Next Thread (Cmd+Enter)", ["KC_LGUI"], "KC_ENT")
-    steer_queued = b.action("Steer Queued (Ctrl+Enter)", ["KC_LCTL"], "KC_ENT")
-    send_bg = b.action("Send Background (Cmd+Opt+Enter)", ["KC_LGUI", "KC_LALT"], "KC_ENT")
-    thread_undo = b.action("Thread Undo (Cmd+Z)", ["KC_LGUI"], "KC_Z")
-    new_thread = b.action("New Thread (Cmd+N)", ["KC_LGUI"], "KC_N")
-    new_local = b.action("New Local Thread (Cmd+Shift+N)", ["KC_LGUI", "KC_LSFT"], "KC_N")
-    new_no_proj = b.action("New Scratch Thread (Cmd+Opt+N)", ["KC_LGUI", "KC_LALT"], "KC_N")
-    cmd_palette = b.action("Command Palette (Cmd+K)", ["KC_LGUI"], "KC_K")
-    model_picker = b.action("Model Picker (Cmd+Shift+M)", ["KC_LGUI", "KC_LSFT"], "KC_M")
-    mode_toggle = b.action("Mode Toggle (Cmd+Shift+A)", ["KC_LGUI", "KC_LSFT"], "KC_A")
-    diff_toggle = b.action("Diff Toggle (Cmd+D)", ["KC_LGUI"], "KC_D")
-    term_toggle = b.action("Terminal Toggle (Cmd+J)", ["KC_LGUI"], "KC_J")
-    preview_toggle = b.action("Preview Toggle (Cmd+Shift+J)", ["KC_LGUI", "KC_LSFT"], "KC_J")
-    settle_thread = b.action("Settle Thread (Cmd+Shift+S)", ["KC_LGUI", "KC_LSFT"], "KC_S")
-    pin_thread = b.action("Pin Thread (Cmd+Shift+P)", ["KC_LGUI", "KC_LSFT"], "KC_P")
-    usage_open = b.action("Usage Dashboard (Cmd+U)", ["KC_LGUI"], "KC_U")
-    effort_up = b.action("Effort Up (Ctrl+Shift+.)", ["KC_LCTL", "KC_LSFT"], "KC_DOT")
-    effort_down = b.action("Effort Down (Ctrl+Shift+,)", ["KC_LCTL", "KC_LSFT"], "KC_COMM")
-    thread_next = b.action("Recent Thread Next (Ctrl+Tab)", ["KC_LCTL"], "KC_TAB")
-    thread_prev = b.action("Recent Thread Prev (Ctrl+Shift+Tab)", ["KC_LCTL", "KC_LSFT"], "KC_TAB")
-    worktree = b.action("Worktree (Cmd+Shift+X)", ["KC_LGUI", "KC_LSFT"], "KC_X")
-    branch = b.action("Branch (Cmd+Shift+G)", ["KC_LGUI", "KC_LSFT"], "KC_G")
-    copy_pr = b.action("Copy PR # (Cmd+Shift+K)", ["KC_LGUI", "KC_LSFT"], "KC_K")
-    copy_ref = b.action("Copy Thread Ref (Cmd+Shift+C)", ["KC_LGUI", "KC_LSFT"], "KC_C")
-    file_picker = b.action("File Picker (Cmd+P)", ["KC_LGUI"], "KC_P")
-    stash_prompt = b.action("Stash Prompt (Cmd+S)", ["KC_LGUI"], "KC_S")
-    screenshot_clip = b.action("Screenshot to Clipboard", ["KC_LGUI", "KC_LCTL", "KC_LSFT"], "KC_4")
-
-    # --- Rex Terminal Actions ---
-    rex_split_r = b.action("Rex Split Right (Cmd+D)", ["KC_LGUI"], "KC_D")
-    rex_split_d = b.action("Rex Split Down (Cmd+Shift+D)", ["KC_LGUI", "KC_LSFT"], "KC_D")
-    rex_zoom = b.action("Rex Zoom Pane (Cmd+Shift+Enter)", ["KC_LGUI", "KC_LSFT"], "KC_ENT")
-    rex_new_tab = b.action("New Tab (Cmd+T)", ["KC_LGUI"], "KC_T")
-    rex_close = b.action("Close Pane/Tab (Cmd+W)", ["KC_LGUI"], "KC_W")
-    rex_clear = b.action("Clear Terminal (Cmd+K)", ["KC_LGUI"], "KC_K")
-    rex_ctrl_c = b.action("Interrupt (Ctrl+C)", ["KC_LCTL"], "KC_C")
-    rex_tab_next = b.action("Next Tab (Cmd+Shift+])", ["KC_LGUI", "KC_LSFT"], "KC_RBRC")
-    rex_tab_prev = b.action("Prev Tab (Cmd+Shift+[)", ["KC_LGUI", "KC_LSFT"], "KC_LBRC")
-    copy_cmd = b.action("Copy (Cmd+C)", ["KC_LGUI"], "KC_C")
-    paste_cmd = b.action("Paste (Cmd+V)", ["KC_LGUI"], "KC_V")
-
-    # --- Browser PR Actions ---
-    br_reopen = b.action("Reopen Tab (Cmd+Shift+T)", ["KC_LGUI", "KC_LSFT"], "KC_T")
-    br_reload = b.action("Reload (Cmd+R)", ["KC_LGUI"], "KC_R")
-    br_devtools = b.action("DevTools (Cmd+Opt+I)", ["KC_LGUI", "KC_LALT"], "KC_I")
-    br_url = b.action("Focus URL (Cmd+L)", ["KC_LGUI"], "KC_L")
-    br_find = b.action("Find (Cmd+F)", ["KC_LGUI"], "KC_F")
-    br_back = b.action("Back (Cmd+[)", ["KC_LGUI"], "KC_LBRC")
-    br_fwd = b.action("Forward (Cmd+])", ["KC_LGUI"], "KC_RBRC")
-
-    # --- Multi-Actions ---
-    ma_yeet = b.multiaction("Yeet: Send+Next / Hold Steer / 2x BG", tap=send_next, hold=steer_queued, double_tap=send_bg)
-    ma_nomstk = b.multiaction("No Mstk: Stop / Hold Undo", tap="KC_ESC", hold=thread_undo)
-    ma_compose = b.multiaction("Compose: New / Hold Local / 2x Scratch", tap=new_thread, hold=new_local, double_tap=new_no_proj)
-    ma_grid = b.multiaction("Grid: Cmd Palette / Hold CheatSheet", tap=cmd_palette, hold="KI_CS_TOGGLE")
-    ma_settle = b.multiaction("Settle / Hold Pin", tap=settle_thread, hold=pin_thread)
-    ma_copy = b.multiaction("Copy PR# / Hold Ref", tap=copy_pr, hold=copy_ref)
-    ma_files = b.multiaction("File Picker / Hold Stash", tap=file_picker, hold=stash_prompt)
-    ma_l1_sw = b.multiaction("Layer: L2 / 2x L3", tap="KI_LS2", double_tap="KI_LS3")
-    ma_l2_sw = b.multiaction("Layer: L1 / 2x L3", tap="KI_LS1", double_tap="KI_LS3")
-
-    # --- Live machine keys (lit and answered by t3_led_bridge.mjs) ---
-    deck_next = b.smart_api("Next: who needs me (Live)", "deck.next")
-    deck_done = b.smart_api("Done: finished, unread (Live)", "deck.done")
-    machine_1 = b.smart_api("Machine 1: this Mac (Live)", "deck.machine.1")
-    machine_2 = b.smart_api("Machine 2 (Live)", "deck.machine.2")
-    machine_3 = b.smart_api("Machine 3 (Live)", "deck.machine.3")
-    machine_4 = b.smart_api("Machine 4 (Live)", "deck.machine.4")
-    deck_pile = b.smart_api("The pile", "deck.pile")
-
-    # --- Layer 1 Radial: Fast Cockpit Replies ---
-    r1_status = b.smart_text("status?", "status? tldr plz")
-    r1_yes = b.smart_text("yes", "yes")
-    r1_continue = b.smart_text("ok, continue", "ok, continue")
-    r1_compact = b.smart_text("/compact", "/compact")
-    r1_pr_merged = b.smart_text("PR merged", "PR merged")
-    r1_auth_done = b.smart_text("auth done", "auth done")
-    r1_lgtm_merge = b.smart_text("LGTM — merge PR", "LGTM — please merge the PR and clean up.")
-    r1_codex_rev = b.smart_text("Tag Codex Review", "plz tag codex to review")
-
-    # --- Layer 2 Radial: Skills & Deep Workflows ---
-    r2_plan = b.smart_text("/plan", "/plan ")
-    r2_grill = b.smart_text("/grill-me", "/grill-me ")
-    r2_boost = b.smart_text("/boost", "/boost ")
-    r2_learn = b.smart_text("/learn", "/learn ")
-    r2_review_skill = b.smart_text("Review Agent Skill", "Use the review-agent skill to audit this diff for bugs, edge cases, and regressions.")
-    r2_commit_pr = b.smart_text("Commit, Push & PR", "Commit these changes, push the branch, and open a clean PR.")
-    r2_build_fix = b.smart_text("Build, Test & Fix", "Run the build and tests, and fix any failures.")
-
-    # --- Layer 3 App Jumpers ---
-    app_t3 = b.smart_app("Focus T3 Code", "T3 Code (Nightly)", "/Applications/T3 Code (Nightly).app")
-    app_rex = b.smart_app("Focus Rex", "Rex", "/Applications/Rex.app")
-    app_chrome = b.smart_app("Focus Chrome", "Google Chrome", "/Applications/Google Chrome.app")
-    app_slack = b.smart_app("Focus Slack", "Slack", "/Applications/Slack.app")
-    app_xcode = b.smart_app("Focus Xcode", "Xcode", "/Applications/Xcode.app")
-    app_raycast = b.smart_app("Focus Raycast", "Raycast", "/Applications/Raycast.app")
-    app_whatsapp = b.smart_app("Focus WhatsApp", "WhatsApp", "/Applications/WhatsApp.app")
-    app_telegram = b.smart_app("Focus Telegram", "Telegram", "/Applications/Telegram.app")
-
-    # --- Layer 4 Radial: Rex / CLI / Git ---
-    r4_gs = b.smart_text("git status", "git status")
-    r4_gd = b.smart_text("git diff --stat", "git diff --stat")
-    r4_gp = b.smart_text("git push", "git push")
-    r4_rexls = b.smart_text("rex ls", "rex ls")
-    r4_clr = b.smart_text("/clear", "/clear")
-    r4_cmp = b.smart_text("/compact", "/compact")
-    r4_usg = b.smart_text("/usage", "/usage")
-
-    # --- Layer 5 Radial: Browser PR Review ---
-    r5_lgtm = b.smart_text("LGTM", "LGTM — approved!")
-    r5_merged = b.smart_text("PR merged", "PR merged")
-    r5_codex = b.smart_text("@codex review", "@codex review")
-    r5_fix = b.smart_text("Address comments", "Please address the review comments.")
-    r5_rebase = b.smart_text("Rebase main", "Please rebase on latest main.")
-    r5_ci = b.smart_text("Check CI", "CI failed — please inspect logs and fix.")
-    r5_ship = b.smart_text("Ready to merge", "Looks good, ready to merge.")
-
-    ma_back_t3 = b.multiaction("Back to T3 / Hold L1", tap=app_t3, hold="KI_LS1")
-
-    layers = [
-        # Layer 1: Cyan — Agent Deck (auto-linked to T3 Code)
-        b.layer(
-            0, "Agent Deck", "#00D4FF",
-            grid=[
-                [deck_next, deck_done],
-                [machine_1, machine_2, machine_3, machine_4],
-                [ma_nomstk, ma_yeet, deck_pile, ma_compose],
-                ["KC_NONE", ma_mic, "KI_LS2"],
-            ],
-            encoder=[effort_up, effort_down, usage_open],
-            joystick=radial_sectors([
-                r1_status, r1_yes, r1_compact, r1_pr_merged,
-                r1_auth_done, r1_continue, r1_codex_rev,
-            ]),
-            linked_app_id=1,
-        ),
-        # Layer 2: Purple — Cockpit & Git
-        b.layer(
-            1, "Cockpit & Git", "#A855F7",
-            grid=[
-                [model_picker, mode_toggle],
-                [diff_toggle, worktree, branch, ma_settle],
-                [term_toggle, preview_toggle, ma_copy, ma_files],
-                ["KC_NONE", ma_mic, "KI_LS3"],
-            ],
-            encoder=[thread_next, thread_prev, settle_thread],
-            joystick=radial_sectors([
-                r2_plan, r2_grill, r2_boost, r2_learn,
-                r2_review_skill, r2_commit_pr, r2_build_fix,
-            ]),
-        ),
-        # Layer 3: Amber — Founder & Apps
-        b.layer(
-            2, "Founder & Apps", "#F59E0B",
-            grid=[
-                [app_t3, app_rex],
-                [app_chrome, app_whatsapp, app_telegram, app_xcode],
-                [app_slack, app_raycast, "KI_CS_TOGGLE", screenshot_clip],
-                ["KC_NONE", ma_mic, "KI_LS4"],
-            ],
-            encoder=["KC_VOLU", "KC_VOLD", "KC_MPLY"],
-            joystick=radial_sectors([
-                r1_status, r1_continue, r1_compact, r1_pr_merged,
-                r1_auth_done, r1_lgtm_merge, r1_codex_rev,
-            ]),
-        ),
-        # Layer 4: Green — Rex Terminal (auto-linked to Rex)
-        b.layer(
-            3, "Rex Terminal", "#10B981",
-            grid=[
-                [rex_split_r, rex_split_d],
-                [copy_cmd, paste_cmd, rex_zoom, rex_close],
-                [rex_ctrl_c, "KC_ENT", rex_clear, rex_new_tab],
-                ["KC_NONE", ma_mic, "KI_LS5"],
-            ],
-            encoder=[rex_tab_next, rex_tab_prev, rex_new_tab],
-            joystick=radial_sectors([
-                r4_gs, r4_gd, r4_gp, r4_rexls,
-                r4_clr, r4_cmp, r4_usg,
-            ]),
-            linked_app_id=2,
-        ),
-        # Layer 5: Rose/Pink — Browser PR (auto-linked to Google Chrome)
-        b.layer(
-            4, "Browser PR", "#F43F5E",
-            grid=[
-                [br_back, br_fwd],
-                [br_url, copy_cmd, br_reopen, br_devtools],
-                [rex_close, br_reload, br_find, rex_new_tab],
-                ["KC_NONE", ma_mic, "KI_LS1"],
-            ],
-            encoder=[thread_next, thread_prev, br_reload],
-            joystick=radial_sectors([
-                r5_lgtm, r5_merged, r5_codex, r5_fix,
-                r5_rebase, r5_ci, r5_ship,
-            ]),
-            linked_app_id=3,
-        ),
-    ]
-
-    profile_storage = {"id": 0, "name": "Matrixy", "layers": layers}
-
-    # Also write standalone export JSON
-    export_layers = []
-    for l in layers:
-        el = copy.deepcopy(l)
-        km = el["layout"].pop("keymap")
-        enc = el["layout"].pop("encoders")
-        el["layout"]["base"] = [[ki(k) for k in row] for row in km]
-        el["layout"]["encoders"] = [[ki(k) for k in enc[0]]]
-        el.pop("linkedAppId", None)
-        export_layers.append(el)
-
-    export_payload = {
-        "keyboard": "creator_micro_v2_pro",
-        "profile": {"id": 0, "name": "Matrixy", "layers": export_layers},
-        "actions": b.actions,
-        "multiactions": b.multiactions,
-        "smartActions": b.smart_actions,
-        "actionGroups": [{"id": 0, "name": "Matrixy", "actionIds": [a["id"] for a in b.actions]}],
-        "multiactionGroups": [{"id": 0, "name": "Matrixy", "actionIds": [m["id"] for m in b.multiactions]}],
-        "smartActionGroups": [{"id": 0, "name": "Matrixy", "actionIds": [s["id"] for s in b.smart_actions]}],
+    built = {
+        "profiles": [{"id": 0, "name": layout["name"], "layers": layers}],
+        "actions": [entry(i, a, keyInputs=combo_inputs(n, a["press"])) for i, (n, a) in enumerate(actions, 1)],
+        "multiactions": [
+            entry(i, a, tap=ki(codes[a["tap"]]), onHold=ki(codes[a.get("hold", "none")]),
+                  doubleTap=ki(codes[a.get("double", "none")]), tapHold=ki(), tappingTerms=200)
+            for i, (_, a) in enumerate(gestures, 1)
+        ],
+        "smartActions": [entry(i, a, **smart_step(a)) for i, (_, a) in enumerate(smart, 1)],
+        "linkedApps": [
+            {"id": i, "name": Path(a).stem, "process": Path(a).stem, "path": a} for i, a in enumerate(apps, 1)
+        ],
     }
-    out_path = OUT_DIR / "Matrixy-profile.json"
-    out_path.write_text(json.dumps(export_payload, indent=2) + "\n")
-    print(f"Exported {out_path} (5 layers, {len(b.actions)} actions, {len(b.multiactions)} multiactions, {len(b.smart_actions)} smartActions)")
-
-    return b, linked_apps, profile_storage
+    for group, items in (("actionGroups", "actions"), ("multiactionGroups", "multiactions"), ("smartActionGroups", "smartActions")):
+        built[group] = [{"id": 0, "name": layout["name"], "actionIds": [x["id"] for x in built[items]]}]
+    return built
 
 
-def install_into_input_app(b: Builder, linked_apps: list[dict], profile_storage: dict):
+def export(built: dict) -> dict:
+    """The same profile in the shape Input's own import reads."""
+    profile = copy.deepcopy(built["profiles"][0])
+    for layer in profile["layers"]:
+        keymap, encoders = layer["layout"].pop("keymap"), layer["layout"].pop("encoders")
+        layer["layout"]["base"] = [[ki(k) for k in row] for row in keymap]
+        layer["layout"]["encoders"] = [[ki(k) for k in encoders[0]]]
+        layer.pop("linkedAppId", None)
+    parts = ("actions", "multiactions", "smartActions", "actionGroups", "multiactionGroups", "smartActionGroups")
+    return {"keyboard": "creator_micro_v2_pro", "profile": profile, **{k: built[k] for k in parts}}
+
+
+def pretty(shortcut: str) -> str:
+    *mods, key = shortcut.lower().split("+")
+    return "".join(SYMBOLS[m] for m in mods) + {"enter": "↵", "tab": "⇥"}.get(key, key.upper())
+
+
+def show(layout: dict, ref: str) -> list[str]:
+    """A key's name and hint, for the tester page and the cheat sheet."""
+    action = layout["actions"].get(ref)
+    if action is None:
+        return {"none": ["", ""], "cheat sheet": ["CheatSheet", "Toggle"], "enter": ["Enter", "Execute"]}.get(
+            ref, [f"→ {ref.title()}", "Switch"] if ref.startswith("layer") else [ref.capitalize(), ""])
+    if "show" in action:
+        return action["show"]
+    plain = re.sub(r"\s*\([^)]*\)$", "", action["label"])
+    if "press" in action:
+        return [plain, pretty(action["press"])]
+    if "tap" in action:
+        extra = [f"{word}: {show(layout, action[g])[0]}" for g, word in (("hold", "Hold"), ("double", "2×")) if g in action]
+        return [show(layout, action["tap"])[0], " ".join(extra)]
+    return [plain, "Focus" if "open" in action else ""]
+
+
+def page_layers(layout: dict) -> list[dict]:
+    pages = []
+    for index, layer in enumerate(layout["layers"]):
+        keys = []
+        for r, row in enumerate(layer["keys"]):
+            for c, ref in enumerate(row):
+                main, hint = show(layout, ref)
+                action = layout["actions"].get(ref, {})
+                press = action.get("press") or layout["actions"].get(action.get("tap"), {}).get("press")
+                cap = layout["caps"][r][c]
+                keys.append({"pos": POSITIONS[r][c], "cap": cap, "clear": cap == "Clear", "main": main, "hint": hint,
+                             "press": press or ("esc" if action.get("tap") == "esc" else ref if ref == "enter" else ""),
+                             "api": action.get("light", "")})
+        dial = layer["dial"]
+        pages.append({
+            "num": index + 1, "name": layer["name"], "color": layer["color"],
+            "app": Path(layer["app"]).stem if "app" in layer else "",
+            "dial": dial.get("show") or [show(layout, dial["right"])[0], f'Click: {show(layout, dial["press"])[0]}'],
+            "keys": keys,
+            "joystick": [{"label": show(layout, ref)[0], "text": layout["actions"].get(ref, {}).get("type", "")}
+                         for ref in layer["joystick"]],
+        })
+    return pages
+
+
+def print_layer(layout: dict, number: int) -> None:
+    page = page_layers(layout)[number - 1]
+    source = layout["layers"][number - 1]
+    print(f'Layer {number}: {page["name"]}' + (f' (opens with {page["app"]})' if page["app"] else ""))
+    for key, ref in zip(page["keys"], (k for row in source["keys"] for k in row)):
+        print(f'  {key["pos"]}  {key["cap"]:<12} {ref:<16} {key["main"]}  {key["hint"]}')
+    print(f'  Dial  {" · ".join(source["dial"][t] for t in ("left", "right", "press"))}  (left, right, press)')
+    for spot, ref in enumerate(source["joystick"], 1):
+        print(f"  Joystick {spot}  {ref}")
+
+
+def resolved(device: dict) -> dict:
+    """What every control does, whatever numbers Input gave the actions."""
+    tables = {"KA": device["actions"], "KM": device["multiactions"], "SA": device["smartActions"]}
+    by_code = {f'{p}_{x["id"]}': x for p, items in tables.items() for x in items}
+
+    def meaning(code: str):
+        item = by_code.get(code)
+        if item is None:
+            return "missing action" if re.match(r"(KA|KM|SA)_", code) else code
+        if "keyInputs" in item:
+            return "+".join(k["keycode"] for k in item["keyInputs"] if k["actionType"] != RELEASE)
+        if "tap" in item:
+            return {g: meaning(item[g]["keycode"]) for g in ("tap", "onHold", "doubleTap", "tapHold")}
+        return item["payload"]
+
+    found = {}
+    for profile in device["profiles"]:
+        for number, layer in enumerate(profile["layers"], 1):
+            at = lambda spot: f'{profile["name"]}, layer {number} ({layer["name"]}), {spot}'
+            parts = layer["layout"]
+            for r, row in enumerate(parts["keymap"]):
+                for c, code in enumerate(row):
+                    found[at(f"key R{r}C{c}")] = meaning(code)
+            for encoder in parts.get("encoders", []):
+                for turn, code in zip(("right", "left", "press"), encoder):
+                    found[at(f"dial {turn}")] = meaning(code)
+            for spot, sector in enumerate(parts.get("joystick", {}).get("sectors", [])):
+                found[at(f"joystick {spot}")] = meaning(sector["k"])
+            found[at("color")] = layer.get("color")
+    return found
+
+
+def changed_in_input(device: dict) -> list[str]:
+    now = resolved(device)
+    if not LAST_INSTALL.exists():
+        names = ", ".join(f'"{p["name"]}"' for p in device["profiles"])
+        return [f"This script has not installed anything here yet. On the pad now: {names}."] if names else []
+    before = json.loads(LAST_INSTALL.read_text())
+    said = lambda value: json.dumps(value, ensure_ascii=False)
+    return [f"{spot}: {said(before.get(spot))} -> {said(now.get(spot))}"
+            for spot in dict.fromkeys([*before, *now]) if before.get(spot) != now.get(spot)]
+
+
+def input_running() -> bool:
+    return subprocess.run(["pgrep", "-f", f"{INPUT_APP}/Contents/MacOS/input"], capture_output=True).returncode == 0
+
+
+def install(built: dict, replace: bool) -> None:
+    def read():
+        storage = json.loads(INPUT_STORAGE.read_text())
+        devices = [d for c in storage["collections"] if c["name"] == "devices" for d in c["data"]]
+        if len(devices) != 1:
+            raise LayoutError(f"Input knows {len(devices)} pads, and this script handles one. Import exports/ by hand in Input.")
+        return storage, devices[0]
+
+    if not INPUT_STORAGE.exists():
+        raise LayoutError("Open Work Louder Input once with the pad connected, then try again.")
+    changes = changed_in_input(read()[1])
+    if changes and not replace:
+        raise LayoutError("The pad holds things this install would erase:\n" + "\n".join(f"- {c}" for c in changes)
+                          + "\nCopy what you want to keep into layout.json, then run it again with --replace.")
     subprocess.run(["osascript", "-e", 'quit app "input"'], check=False)
-    for _ in range(20):
-        res = subprocess.run(["pgrep", "-f", "/Applications/input.app/Contents/MacOS/input"], capture_output=True)
-        if res.returncode != 0:
+    for _ in range(40):
+        if not input_running():
             break
         time.sleep(0.25)
+    else:
+        raise LayoutError("Work Louder Input did not quit, so nothing was changed. Quit it yourself and try again.")
 
-    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    bak = BACKUP_DIR / f"input_storage.{ts}.json"
-    shutil.copy2(INPUT_STORAGE, bak)
-    print(f"Backed up live storage -> {bak}")
-
-    storage = json.loads(INPUT_STORAGE.read_text())
-    for col in storage["collections"]:
-        if col["name"] == "devices":
-            dev = col["data"][0]
-            # Single clean profile: Matrixy as Profile 0!
-            dev["profiles"] = [profile_storage]
-            dev["activeProfileId"] = 0
-            dev["actions"] = b.actions
-            dev["multiactions"] = b.multiactions
-            dev["smartActions"] = b.smart_actions
-            dev["actionGroups"] = [{"id": 0, "name": "Matrixy", "actionIds": [a["id"] for a in b.actions]}]
-            dev["multiactionGroups"] = [{"id": 0, "name": "Matrixy", "actionIds": [m["id"] for m in b.multiactions]}]
-            dev["smartActionGroups"] = [{"id": 0, "name": "Matrixy", "actionIds": [s["id"] for s in b.smart_actions]}]
-            dev["linkedApps"] = linked_apps
-            if "meta" in dev:
-                dev["meta"]["revision"] = dev["meta"].get("revision", 1) + 1
-                dev["meta"]["updated"] = int(time.time() * 1000)
-
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    backup = BACKUP_DIR / f"input_storage.{datetime.now():%Y%m%d-%H%M%S}.json"
+    shutil.copy2(INPUT_STORAGE, backup)
+    storage, device = read()
+    device.update(built, activeProfileId=0)
+    if "meta" in device:
+        device["meta"]["revision"] = device["meta"].get("revision", 1) + 1
+        device["meta"]["updated"] = int(time.time() * 1000)
     INPUT_STORAGE.write_text(json.dumps(storage))
-    print(f"Installed single profile 'Matrixy' (5 layers, 4 linkedApps) into {INPUT_STORAGE}")
+    LAST_INSTALL.write_text(json.dumps(resolved(device), ensure_ascii=False, indent=1) + "\n")
+    subprocess.run(["open", "-a", INPUT_APP], check=False)
+    print(f"Installed. The old layout is in {backup}.")
+    print("Last step, by hand: in Input, move the brightness by 1%. That writes the layout to the pad.")
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--show", type=int, metavar="LAYER")
     parser.add_argument("--install", action="store_true")
+    parser.add_argument("--replace", action="store_true", help="with --install: erase what else is on the pad")
     args = parser.parse_args()
-    b, linked_apps, profile_storage = build_matrixy()
-    if args.install:
-        install_into_input_app(b, linked_apps, profile_storage)
+    try:
+        layout = json.loads(LAYOUT.read_text())
+        built = build(layout)
+        if args.show is not None:
+            if not 1 <= args.show <= len(layout["layers"]):
+                raise LayoutError(f'There are {len(layout["layers"])} layers.')
+            print_layer(layout, args.show)
+            return 0
+        OUT_DIR.mkdir(exist_ok=True)
+        path = OUT_DIR / f'{layout["name"]}-profile.json'
+        path.write_text(json.dumps(export(built), indent=2) + "\n")
+        LAYERS_JS.write_text("// Made by build_profiles.py from layout.json. Don't edit.\nwindow.DECK_LAYERS = "
+                             + json.dumps(page_layers(layout), ensure_ascii=False, indent=1) + ";\n")
+        print(f'layout.json is fine: {len(layout["layers"])} layers, {len(layout["actions"])} actions.')
+        if args.install:
+            install(built, args.replace)
+        return 0
+    except json.JSONDecodeError as err:
+        print(f"layout.json has a typing mistake on line {err.lineno}: {err.msg}", file=sys.stderr)
+    except LayoutError as err:
+        print(err, file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
